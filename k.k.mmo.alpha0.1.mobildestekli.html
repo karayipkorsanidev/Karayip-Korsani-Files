@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#031a24" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>Karayip Korsanı — Deniz Savaşı MMO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            background-color: #031a24;
+            font-family: 'Inter', sans-serif;
+            color: #fef3c7;
+        }
+        .font-pirate {
+            font-family: 'Cinzel', serif;
+        }
+        .gold-frame {
+            background: linear-gradient(180deg, rgba(28, 19, 10, 0.94) 0%, rgba(14, 10, 6, 0.96) 100%);
+            border: 2px solid #b4833e;
+            box-shadow:
+                inset 0 0 0 1px rgba(254, 240, 138, 0.25),
+                0 6px 20px rgba(0, 0, 0, 0.65);
+        }
+        .gold-pill-btn {
+            background: linear-gradient(180deg, #4b3214 0%, #241607 100%);
+            border: 1.5px solid #c69245;
+            box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.25), 0 3px 10px rgba(0, 0, 0, 0.55);
+            transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+        }
+        .gold-pill-btn:hover {
+            filter: brightness(1.15);
+            border-color: #fde68a;
+        }
+        .gold-pill-btn:active {
+            transform: scale(0.96);
+        }
+        .parchment-box {
+            background: linear-gradient(180deg, #e7d3a3 0%, #d2b67c 100%);
+            border: 2px solid #8c5d23;
+            box-shadow: inset 0 0 12px rgba(92, 55, 14, 0.35), 0 6px 18px rgba(0, 0, 0, 0.6);
+            color: #2b1806;
+        }
+        .dock-slot {
+            background: radial-gradient(circle at 35% 30%, #3a2713 0%, #170e05 100%);
+            border: 1.5px solid #9a6d2e;
+            box-shadow: inset 0 1px 2px rgba(255, 235, 179, 0.2), 0 2px 6px rgba(0, 0, 0, 0.65);
+            transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+        }
+        .dock-slot:hover {
+            border-color: #fde047;
+            transform: translateY(-2px);
+        }
+        .dock-slot.active-slot {
+            border-color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.65), inset 0 0 6px rgba(56, 189, 248, 0.35);
+        }
+        .fire-orb-btn {
+            background: radial-gradient(circle at 35% 30%, #ef4444 0%, #7f1d1d 68%, #2a0707 100%);
+            border: 2.5px solid #fbbf24;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 4px 14px rgba(0, 0, 0, 0.75);
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .fire-orb-btn:hover {
+            filter: brightness(1.12);
+            transform: scale(1.04);
+        }
+        .fire-orb-btn.firing {
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.95), 0 0 12px rgba(239, 68, 68, 0.85);
+            border-color: #fef08a;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #9a6d2e;
+            border-radius: 3px;
+        }
+        @media (max-width: 767px) and (orientation: portrait) {
+            #hudBottomLeft {
+                width: 11rem;
+                bottom: 4.5rem;
+            }
+            #hudBottomLeft #chatLogBox {
+                height: 4.25rem;
+            }
+        }
+        @media (max-height: 520px) and (orientation: landscape) {
+            #hudTopLeft .parchment-box {
+                width: 7.75rem;
+                padding: 0.25rem;
+            }
+            #hudTopLeft #minimapCanvas {
+                height: 3.75rem;
+            }
+            #hudBottomLeft {
+                width: 12rem;
+                bottom: 0.5rem;
+            }
+            #hudBottomLeft #chatLogBox {
+                height: 3.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+    <!-- SOL ÜST: Mini Harita + Koordinat + Kaptan Portresi -->
+    <div id="hudTopLeft" class="fixed top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 flex flex-col gap-1.5 sm:gap-2 pointer-events-auto">
+        <div class="parchment-box rounded-lg p-1.5 w-32 sm:w-40">
+            <div class="flex items-center justify-between text-[10px] font-bold px-1 pb-1 text-amber-950">
+                <span id="sectorCodeLabel">1/1</span>
+                <span id="coordLabel">65/AI</span>
+            </div>
+            <canvas id="minimapCanvas" width="152" height="104" class="w-full h-20 sm:h-24 rounded border border-amber-900/60 bg-[#e5d09e] cursor-pointer"></canvas>
+            <div class="flex items-center justify-between px-1 pt-1 text-[10px] font-semibold text-amber-950">
+                <span id="saveIndicator" class="text-emerald-900">● Kayıtlı</span>
+                <span id="goldMiniLabel">50.000 🪙</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="captainPortraitBtn" title="Kaptan ve Görevler" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-amber-400 bg-gradient-to-b from-amber-800 to-stone-950 shadow-lg overflow-hidden flex items-center justify-center shrink-0 gold-pill-btn">
+                <svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11">
+                    <circle cx="32" cy="32" r="30" fill="#1e293b" />
+                    <path d="M14 56 C16 43, 48 43, 50 56 Z" fill="#7c2d12" />
+                    <circle cx="32" cy="30" r="11" fill="#f1c29b" />
+                    <path d="M21 29 C21 43, 43 43, 43 29 C40 35, 24 35, 21 29 Z" fill="#9a3412" />
+                    <circle cx="28" cy="28" r="1.6" fill="#111827" />
+                    <circle cx="36" cy="28" r="1.6" fill="#111827" />
+                    <path d="M16 23 L48 21 L41 12 L23 13 Z" fill="#111827" />
+                    <circle cx="32" cy="17" r="2.6" fill="#fbbf24" />
+                </svg>
+            </button>
+            <div class="gold-frame rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-[11px] leading-tight">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-amber-300/80">Altın:</span>
+                    <span id="goldHudText" class="font-bold text-amber-300">50.000</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <span class="text-cyan-300/80">Elmas:</span>
+                    <span id="diamondHudText" class="font-bold text-cyan-300">1.000</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-0.5 pt-0.5 border-t border-amber-800/50">
+                    <span class="text-amber-200/75">LAN:</span>
+                    <span id="lanStatusHud" class="font-semibold text-amber-300/80">Kapalı</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÜST ORTA: Goril Korsan Logosu + TP (XP) Barı + Seviye Rozeti + HP Barı -->
+    <div id="hudTopCenter" class="fixed top-2.5 sm:top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 sm:gap-1.5 pointer-events-none max-w-[94vw]">
+        <div class="gold-frame rounded-full px-2.5 sm:px-3.5 py-0.5 flex items-center gap-1.5 shadow-md">
+            <svg viewBox="0 0 120 140" class="w-5 h-6 sm:w-6 sm:h-7 shrink-0" aria-label="Karayip Korsanı Logosu">
+                <path d="M24 38 C26 16, 46 8, 60 8 C74 8, 94 16, 96 38 L108 43 L92 50 L28 50 L12 43 Z" fill="#4b5563" stroke="#111827" stroke-width="3" stroke-linejoin="round" />
+                <path d="M27 38 Q60 32 93 38 L91 46 Q60 41 29 46 Z" fill="#dc2626" />
+                <path d="M28 48 C24 66, 26 88, 34 106 L60 132 L86 106 C94 88, 96 66, 92 48 Z" fill="#4b5563" stroke="#111827" stroke-width="3" stroke-linejoin="round" />
+                <path d="M33 56 L55 64 L48 74 L35 70 Z" fill="#f8fafc" />
+                <polygon points="40,65 46,67 42,70" fill="#111827" />
+                <path d="M62 63 L88 57 L88 73 L64 76 Z" fill="#111827" stroke="#f8fafc" stroke-width="2" />
+                <path d="M74 75 L82 84 L79 86 L72 77 Z" fill="#f8fafc" />
+                <path d="M44 86 C52 82, 68 82, 76 86 C80 91, 78 98, 72 99 C65 95, 55 95, 48 99 C42 98, 40 91, 44 86 Z" fill="#f8fafc" />
+                <circle cx="53" cy="91" r="2.6" fill="#111827" />
+                <circle cx="67" cy="91" r="2.6" fill="#111827" />
+                <path d="M45 103 L50 109 L54 104 L58 110 L62 104 L66 110 L70 104 L75 103 L71 112 L66 109 L62 114 L58 109 L54 114 L49 109 Z" fill="#f8fafc" />
+                <path d="M51 117 L69 117 L65 125 L55 125 Z" fill="#f8fafc" />
+            </svg>
+            <span class="font-pirate text-[11px] sm:text-sm font-extrabold tracking-wider text-amber-300">KARAYİP KORSANI</span>
+        </div>
+
+        <div class="gold-frame rounded-full px-2 sm:px-2.5 py-1 flex items-center gap-1.5 sm:gap-3">
+            <div class="relative w-20 sm:w-44 h-4 bg-slate-950 rounded-full overflow-hidden border border-sky-500/50">
+                <div id="xpBarFill" class="h-full bg-gradient-to-r from-sky-600 via-sky-400 to-cyan-300 transition-all duration-200" style="width: 0%;"></div>
+                <span id="xpBarText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-white drop-shadow">0 / 1.000 TP</span>
+            </div>
+
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-b from-amber-400 via-amber-600 to-amber-900 border-2 border-yellow-200 flex flex-col items-center justify-center shadow-md shrink-0">
+                <span class="text-[7px] sm:text-[8px] uppercase tracking-wider text-amber-100 leading-none">SV</span>
+                <span id="levelBadgeText" class="font-pirate text-xs sm:text-base font-extrabold text-white leading-none">1</span>
+            </div>
+
+            <div class="relative w-24 sm:w-48 h-4 bg-slate-950 rounded-full overflow-hidden border border-red-500/50">
+                <div id="hpBarFill" class="h-full bg-gradient-to-r from-red-700 via-red-500 to-amber-400 transition-all duration-150" style="width: 100%;"></div>
+                <span id="hpBarText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-white drop-shadow">25.000 / 25.000</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAĞ ÜST: Hızlı Butonlar -->
+    <div id="hudTopRight" class="fixed top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 flex items-center gap-1 sm:gap-2">
+        <button id="fullscreenBtn" title="Tam Ekran" class="gold-pill-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-amber-200 text-xs sm:text-sm">
+            ⛶
+        </button>
+        <button id="openMarketBtn" title="Market / Tersane" class="gold-pill-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-amber-300 text-sm sm:text-base">
+            🛒
+        </button>
+        <button id="openQuestsBtn" title="Görevler" class="gold-pill-btn relative w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-amber-200 text-xs sm:text-sm">
+            📜
+            <span id="questBadgeDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black"></span>
+        </button>
+        <button id="openMapModalBtn" title="Deniz Haritası" class="gold-pill-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-amber-200 text-xs sm:text-sm">
+            🗺️
+        </button>
+        <button id="openSettingsBtn" title="Ayarlar & LAN" class="gold-pill-btn w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-amber-200 text-sm sm:text-base">
+            ☰
+        </button>
+    </div>
+
+    <!-- SOL ALT: Parşömen Sohbet / Seyir Defteri Penceresi -->
+    <div id="hudBottomLeft" class="fixed bottom-16 sm:bottom-3 left-2.5 sm:left-3 z-20 w-52 sm:w-80 pointer-events-auto">
+        <div class="parchment-box rounded-lg overflow-hidden">
+            <div class="flex items-center justify-between px-2 sm:px-2.5 py-1 bg-amber-900/20 border-b border-amber-900/30 text-[10px] sm:text-[11px] font-bold text-amber-950">
+                <span>📜 Seyir Defteri & LAN</span>
+                <button id="toggleChatSizeBtn" class="px-1.5 py-0.5 rounded bg-amber-900/15 hover:bg-amber-900/30 text-[9px] sm:text-[10px]">Küçült</button>
+            </div>
+            <div id="chatLogBox" class="custom-scroll h-20 sm:h-28 overflow-y-auto px-2 sm:px-2.5 py-1.5 text-[10px] sm:text-[11px] leading-snug space-y-1 text-stone-900 font-medium"></div>
+            <form id="chatForm" class="flex border-t border-amber-900/30 bg-[#dfc68e]">
+                <input id="chatInput" type="text" maxlength="90" placeholder="Mesaj yaz..." class="flex-1 bg-transparent px-2 py-1 text-[10px] sm:text-[11px] text-stone-950 placeholder-stone-700 focus:outline-none min-w-0" />
+                <button type="submit" class="px-2 sm:px-2.5 py-1 bg-amber-800 hover:bg-amber-700 text-amber-100 text-[10px] sm:text-[11px] font-bold shrink-0">Gönder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ALT ORTA: Gülle / Eşya Çubuğu & Merkezi Ateş Butonu -->
+    <div id="hudBottomCenter" class="fixed bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center max-w-[98vw]">
+        <div class="gold-frame rounded-full px-2 sm:px-4 py-1 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full">
+            <button id="slotHeal" title="Hızlı Tamir [1]" class="dock-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="text-xs sm:text-base">🛠️</span>
+                <span id="countHeal" class="text-[8px] sm:text-[9px] font-bold text-emerald-300 leading-none">20</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">1</span>
+            </button>
+
+            <button id="slotSpeed" title="Yelken Hızı [2]" class="dock-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="text-xs sm:text-base">💨</span>
+                <span id="countSpeed" class="text-[8px] sm:text-[9px] font-bold text-sky-300 leading-none">15</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">2</span>
+            </button>
+
+            <button id="slotHarpoon" title="Zıpkın (Canavarlar) [3]" data-ammo="harpoon" class="dock-slot ammo-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="text-xs sm:text-base">🔱</span>
+                <span id="countHarpoon" class="text-[8px] sm:text-[9px] font-bold text-amber-200 leading-none">250</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">3</span>
+            </button>
+
+            <button id="fireCannonBtn" title="Borda Top Ateşi [Boşluk / Space]" class="fire-orb-btn mx-1 sm:mx-2 w-11 h-11 sm:w-14 sm:h-14 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="text-base sm:text-xl leading-none">💣</span>
+                <span class="text-[7px] sm:text-[8px] font-extrabold tracking-wider text-yellow-200 mt-0.5">ATEŞ</span>
+            </button>
+
+            <button id="slotNormal" title="Standart Gülle [4]" data-ammo="normal" class="dock-slot ammo-slot active-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-br from-slate-300 to-slate-700 border border-black inline-block"></span>
+                <span id="countNormal" class="text-[8px] sm:text-[9px] font-bold text-slate-200 leading-none mt-0.5">∞</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">4</span>
+            </button>
+
+            <button id="slotFlame" title="Alevli Gülle [5]" data-ammo="flame" class="dock-slot ammo-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-br from-yellow-300 via-orange-500 to-red-700 border border-amber-950 inline-block"></span>
+                <span id="countFlame" class="text-[8px] sm:text-[9px] font-bold text-orange-300 leading-none mt-0.5">5k</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">5</span>
+            </button>
+
+            <button id="slotIce" title="Buz Güllesi [6]" data-ammo="ice" class="dock-slot ammo-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-br from-cyan-100 via-sky-400 to-blue-700 border border-sky-950 inline-block"></span>
+                <span id="countIce" class="text-[8px] sm:text-[9px] font-bold text-cyan-200 leading-none mt-0.5">5k</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">6</span>
+            </button>
+
+            <button id="slotPoison" title="Zehir Güllesi [7]" data-ammo="poison" class="dock-slot ammo-slot relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center shrink-0">
+                <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-gradient-to-br from-lime-300 via-emerald-500 to-green-900 border border-emerald-950 inline-block"></span>
+                <span id="countPoison" class="text-[8px] sm:text-[9px] font-bold text-emerald-300 leading-none mt-0.5">5k</span>
+                <span class="absolute -top-1 -left-0.5 text-[8px] sm:text-[9px] font-bold text-amber-200 bg-black/75 px-1 rounded">7</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- AYARLAR MODALI -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="gold-frame rounded-xl w-full max-w-md p-4 sm:p-5 max-h-[90vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between border-b border-amber-700/60 pb-2.5 mb-3">
+                <h2 class="font-pirate text-lg font-bold text-amber-300">⚙️ Gemi, LAN ve Oyun Ayarları</h2>
+                <button id="closeSettingsBtn" class="gold-pill-btn w-8 h-8 rounded-full text-amber-200 font-bold">✕</button>
+            </div>
+
+            <div class="bg-black/45 border border-amber-800/80 rounded-lg p-3 mb-3">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-bold text-amber-200">🌐 LAN (Yerel Ağ) Çok Oyunculu</span>
+                    <span id="lanModalStatus" class="font-semibold text-amber-300/80">Bağlı Değil</span>
+                </div>
+                <p class="text-[10px] text-amber-100/70 mb-2">
+                    Aynı Wi-Fi/LAN ağındaki sunucuya bağlan. Örn: <code class="text-cyan-300">ws://localhost:8080</code> veya <code class="text-cyan-300">ws://192.168.1.42:8080</code>
+                </p>
+                <div class="flex gap-2">
+                    <input id="lanUrlInput" type="text" placeholder="ws://localhost:8080" class="flex-1 bg-stone-950 border border-amber-700/70 rounded-lg px-2.5 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-amber-400" />
+                    <button id="lanConnectBtn" type="button" class="gold-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-200 shrink-0">Bağlan</button>
+                </div>
+                <div id="lanFeedback" class="text-[11px] mt-1.5 min-h-[16px] text-amber-200/80"></div>
+            </div>
+
+            <div class="bg-black/45 border border-amber-800/80 rounded-lg p-3 mb-3">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-bold text-amber-200">🏷️ Gemi Adı Değiştir</span>
+                    <span class="font-bold text-cyan-300">Ücret: 400 💎</span>
+                </div>
+                <div class="text-[11px] text-amber-100/75 mb-2">
+                    Mevcut Gemi: <strong id="currentShipNameLabel" class="text-amber-300">firstpirate001</strong> <span class="text-amber-400">[SK1]</span>
+                </div>
+                <div class="flex gap-2">
+                    <input id="newShipNameInput" type="text" maxlength="20" placeholder="Yeni gemi adını yaz..." class="flex-1 bg-stone-950 border border-amber-700/70 rounded-lg px-2.5 py-1.5 text-xs text-amber-100 focus:outline-none focus:border-amber-400" />
+                    <button id="renameShipBtn" class="gold-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold text-amber-200 shrink-0">Değiştir (400 💎)</button>
+                </div>
+                <div id="renameFeedback" class="text-[11px] mt-1.5 min-h-[16px]"></div>
+            </div>
+
+            <div class="bg-black/45 border border-amber-800/80 rounded-lg p-3 mb-3">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-bold text-amber-200">🔍 Büyüteç (Kamera Yakınlaştırma)</span>
+                    <span id="zoomPercentLabel" class="font-bold text-amber-300">100% (1.00x)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="zoomRangeInput" type="range" min="0.65" max="1.50" step="0.05" value="1.00" class="flex-1 accent-amber-400 cursor-pointer" />
+                    <button id="resetZoomBtn" class="gold-pill-btn px-2.5 py-1 rounded text-[11px] font-semibold text-amber-200">Sıfırla</button>
+                </div>
+            </div>
+
+            <div class="bg-black/45 border border-amber-800/80 rounded-lg p-3 mb-3 space-y-2.5 text-xs">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-amber-100">🖥️ V-Sync (Kare Senkronizasyonu)</div>
+                        <div class="text-[10px] text-amber-200/70">Açık: 60 FPS akıcı senkron · Kapalı: Yüksek kare mod</div>
+                    </div>
+                    <input id="vsyncToggle" type="checkbox" checked class="w-4 h-4 accent-amber-400 cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-amber-100">📊 Canlı FPS Göstergesi</div>
+                        <div class="text-[10px] text-amber-200/70">Anlık kare hızını gösterir</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="fpsCounterText" class="font-mono text-[11px] text-emerald-300">60 FPS</span>
+                        <input id="fpsToggle" type="checkbox" checked class="w-4 h-4 accent-amber-400 cursor-pointer" />
+                    </div>
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-semibold text-amber-100">🔊 Ses Efektleri</span>
+                    <input id="soundToggle" type="checkbox" checked class="w-4 h-4 accent-amber-400 cursor-pointer" />
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer">
+                    <div>
+                        <div class="font-semibold text-amber-100">📳 Dokunsal Titreşim (Android)</div>
+                        <div class="text-[10px] text-amber-200/70">Top atışı ve hasar anında hafif titreşim</div>
+                    </div>
+                    <input id="hapticToggle" type="checkbox" checked class="w-4 h-4 accent-amber-400 cursor-pointer" />
+                </label>
+            </div>
+
+            <div class="bg-black/45 border border-amber-800/80 rounded-lg p-3 text-xs">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-emerald-300">💾 Otomatik Kayıt Aktif</span>
+                    <span id="lastSavedLabel" class="text-[10px] text-amber-200/70">tarayıcı hafızası</span>
+                </div>
+                <p class="text-[11px] text-amber-100/75 mb-2.5">
+                    Seviyen, TP, altın, elmas, gemi adın, gemi tasarımın ve güllelerin otomatik kaydedilir.
+                </p>
+                <button id="resetSaveBtn" class="w-full py-2 rounded-lg font-bold text-xs bg-red-950/90 hover:bg-red-900 border border-red-500/70 text-red-200 transition">
+                    🗑️ Yeni Kayıt Başlat / Sıfırla (1. Seviye)
+                </button>
+                <div id="resetConfirmBar" class="hidden mt-2 p-2 rounded bg-red-950 border border-red-600 flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-red-200">Tüm ilerleme silinip 1. seviyeye dönülsün mü?</span>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button id="confirmResetBtn" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-bold text-[11px]">Evet</button>
+                        <button id="cancelResetBtn" class="px-2.5 py-1 rounded bg-stone-800 hover:bg-stone-700 text-amber-100 text-[11px]">İptal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MARKET & TERSANE MODALI -->
+    <div id="marketModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="gold-frame rounded-xl w-full max-w-xl p-4 sm:p-5 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-amber-700/60 pb-2.5 mb-3">
+                <h2 class="font-pirate text-lg font-bold text-amber-300">⚓ Korsan Marketi & Tersane</h2>
+                <button id="closeMarketBtn" class="gold-pill-btn w-8 h-8 rounded-full text-amber-200 font-bold">✕</button>
+            </div>
+
+            <div class="flex gap-2 mb-3 text-xs font-bold">
+                <button data-market-tab="ammo" class="market-tab-btn gold-pill-btn px-3 py-1.5 rounded-lg text-yellow-200 border-yellow-300">💣 Gülle</button>
+                <button data-market-tab="shipyard" class="market-tab-btn gold-pill-btn px-3 py-1.5 rounded-lg text-amber-200">🚢 Top & Tersane</button>
+                <button data-market-tab="crew" class="market-tab-btn gold-pill-btn px-3 py-1.5 rounded-lg text-amber-200">🛠️ Mürettebat / Tamir</button>
+            </div>
+
+            <div id="marketItemsContainer" class="custom-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1"></div>
+            <div id="marketFeedback" class="text-xs text-center mt-2.5 min-h-[18px]"></div>
+        </div>
+    </div>
+
+    <!-- GÖREVLER MODALI -->
+    <div id="questsModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="gold-frame rounded-xl w-full max-w-xl p-4 sm:p-5 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-amber-700/60 pb-2.5 mb-3">
+                <h2 class="font-pirate text-lg font-bold text-amber-300">📜 Korsan Görevleri</h2>
+                <button id="closeQuestsBtn" class="gold-pill-btn w-8 h-8 rounded-full text-amber-200 font-bold">✕</button>
+            </div>
+            <div id="questsListContainer" class="custom-scroll flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+            <div id="questFeedback" class="text-xs text-center mt-2.5 min-h-[18px] text-emerald-300"></div>
+        </div>
+    </div>
+
+    <!-- HARİTA MODALI -->
+    <div id="mapModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="gold-frame rounded-xl w-full max-w-md p-4 sm:p-5">
+            <div class="flex items-center justify-between border-b border-amber-700/60 pb-2.5 mb-3">
+                <h2 class="font-pirate text-lg font-bold text-amber-300">🗺️ Deniz Sektör Haritası</h2>
+                <button id="closeMapBtn" class="gold-pill-btn w-8 h-8 rounded-full text-amber-200 font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <button data-sector="1/1" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">1/1 · Başlangıç</button>
+                <button data-sector="1/2" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">1/2 · Mercan</button>
+                <button data-sector="2/1" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">2/1 · Fırtına</button>
+                <button data-sector="2/2" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">2/2 · Korsan Koyu</button>
+                <button data-sector="3/1" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">3/1 · Derin Su</button>
+                <button data-sector="3/2" class="sector-btn gold-pill-btn py-2.5 rounded-lg font-bold text-amber-200">3/2 · Hazine Adası</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GEMİ BATTI / ONARIM MODALI -->
+    <div id="respawnModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="gold-frame rounded-xl max-w-sm w-full p-5 text-center">
+            <h2 class="font-pirate text-xl font-bold text-red-400 mb-2">☠️ Gemin Ağır Hasar Aldı!</h2>
+            <p class="text-xs text-amber-100/80 mb-4">
+                Korkma Kaptan! Seviyen, altının ve elmasların güvende. Tersanede gemin onarılıp denize indirilecek.
+            </p>
+            <button id="respawnShipBtn" class="gold-pill-btn w-full py-2.5 rounded-lg font-bold text-sm text-yellow-200">
+                ⚓ Gemiyi Onar ve Denize Dön
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'son_korsan_firstpirate001_save_v3';
+            const WORLD_W = 2400;
+            const WORLD_H = 1800;
+
+            const QUEST_DEFINITIONS = [
+                {
+                    id: 'q1_hunt_pirates',
+                    title: '1. İlk Salvolar',
+                    desc: 'Haritada dolaşan 3 korsan gemisi veya deniz canavarı batır.',
+                    type: 'kills',
+                    target: 3,
+                    rewardGold: 4500,
+                    rewardDiamond: 120,
+                    rewardXp: 650
+                },
+                {
+                    id: 'q2_collect_glitter',
+                    title: '2. Parıltı Avcısı',
+                    desc: 'Denizdeki parıltı ve sandıklardan 6 adet topla.',
+                    type: 'glitters',
+                    target: 6,
+                    rewardGold: 5500,
+                    rewardDiamond: 150,
+                    rewardXp: 850
+                },
+                {
+                    id: 'q3_deal_damage',
+                    title: '3. Borda Fırtınası',
+                    desc: 'Düşman hedeflere toplam 15.000 top hasarı ver.',
+                    type: 'damage',
+                    target: 15000,
+                    rewardGold: 8000,
+                    rewardDiamond: 200,
+                    rewardXp: 1200
+                },
+                {
+                    id: 'q4_master_pirate',
+                    title: '4. Denizlerin Efendisi',
+                    desc: 'Toplam 10 düşman batırarak efsaneni pekiştir.',
+                    type: 'kills',
+                    target: 10,
+                    rewardGold: 15000,
+                    rewardDiamond: 350,
+                    rewardXp: 2000
+                }
+            ];
+
+            function buildInitialQuests() {
+                const state = {};
+                QUEST_DEFINITIONS.forEach((q, idx) => {
+                    state[q.id] = {
+                        progress: 0,
+                        completed: false,
+                        claimed: false,
+                        unlocked: idx === 0
+                    };
+                });
+                return state;
+            }
+
+            const soundFX = {
+                enabled: true,
+                hapticsEnabled: true,
+                ctx: null,
+                ensureCtx() {
+                    if (!this.enabled) return null;
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return null;
+                        if (!this.ctx) {
+                            this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                        return this.ctx;
+                    } catch (_) {
+                        return null;
+                    }
+                },
+                vibrate(pattern) {
+                    if (!this.hapticsEnabled) return;
+                    try {
+                        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                            navigator.vibrate(pattern);
+                        }
+                    } catch (_) {}
+                },
+                playCannon() {
+                    this.vibrate(18);
+                    const ctx = this.ensureCtx();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(145, now);
+                        osc.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.24);
+                    } catch (_) {}
+                },
+                playHit() {
+                    this.vibrate(12);
+                    const ctx = this.ensureCtx();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(210, now);
+                        osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.16);
+                    } catch (_) {}
+                },
+                playCoin() {
+                    this.vibrate([10, 25, 12]);
+                    const ctx = this.ensureCtx();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(740, now);
+                        osc.frequency.setValueAtTime(1046, now + 0.07);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.21);
+                    } catch (_) {}
+                }
+            };
+
+            const SHIP_DESIGNS = {
+                golden_sloop: {
+                    id: 'golden_sloop',
+                    name: 'Altın Sancak Kalyonu',
+                    hullTop: '#facc15',
+                    hullMid: '#ca8a04',
+                    hullDark: '#713f12',
+                    trim: '#fef08a',
+                    sailLight: '#f8fafc',
+                    sailShade: '#cbd5e1',
+                    flag: '#0f172a',
+                    costGold: 0,
+                    costDiamond: 0
+                },
+                peter_easton: {
+                    id: 'peter_easton',
+                    name: 'Kızıl Korsan Kalyonu',
+                    hullTop: '#9a3412',
+                    hullMid: '#6c220c',
+                    hullDark: '#3b1105',
+                    trim: '#f59e0b',
+                    sailLight: '#f5ebd6',
+                    sailShade: '#c2ad87',
+                    flag: '#7f1d1d',
+                    costGold: 12000,
+                    costDiamond: 0
+                },
+                admiral_galleon: {
+                    id: 'admiral_galleon',
+                    name: 'Amiral Zırhlı Kalyonu',
+                    hullTop: '#334155',
+                    hullMid: '#1e293b',
+                    hullDark: '#0f172a',
+                    trim: '#38bdf8',
+                    sailLight: '#e0f2fe',
+                    sailShade: '#7dd3fc',
+                    flag: '#1d4ed8',
+                    costGold: 0,
+                    costDiamond: 250
+                }
+            };
+
+            function createFreshSave() {
+                return {
+                    shipName: 'firstpirate001',
+                    clanTag: 'SK1',
+                    level: 1,
+                    xp: 0,
+                    xpToNext: 1000,
+                    hp: 25000,
+                    maxHp: 25000,
+                    gold: 50000,
+                    diamonds: 1000,
+                    designId: 'golden_sloop',
+                    unlockedDesigns: ['golden_sloop'],
+                    sector: '1/1',
+                    x: 1120,
+                    y: 920,
+                    angle: -0.35,
+                    cannonBonus: 0,
+                    speedBonus: 0,
+                    stats: {
+                        kills: 0,
+                        glitters: 0,
+                        damageDealt: 0
+                    },
+                    quests: buildInitialQuests(),
+                    ammo: {
+                        normal: 999999,
+                        flame: 5000,
+                        ice: 5000,
+                        poison: 5000,
+                        harpoon: 250
+                    },
+                    items: {
+                        heal: 20,
+                        speed: 15
+                    },
+                    settings: {
+                        zoom: 1.0,
+                        vsync: true,
+                        showFps: true,
+                        sound: true,
+                        haptics: true
+                    },
+                    lan: {
+                        url: 'ws://localhost:8080'
+                    },
+                    logs: [
+                        '⚓ Hoş geldin Kaptan firstpirate001 [SK1]! 1. Seviyeden denize açıldın.',
+                        '🕊️ Botlar sakin gezer; yalnızca vurduğunda sana saldırırlar. Görevlerini 📜 butonundan takip et!'
+                    ]
+                };
+            }
+
+            function sanitizeSave(raw) {
+                const base = createFreshSave();
+                if (!raw || typeof raw !== 'object') return base;
+
+                const cleanName = typeof raw.shipName === 'string' && raw.shipName.trim().length > 0
+                    ? raw.shipName.trim().slice(0, 20)
+                    : base.shipName;
+
+                const level = Math.max(1, Math.floor(Number(raw.level) || 1));
+                const xpToNext = Math.max(500, Math.floor(Number(raw.xpToNext) || (1000 + (level - 1) * 650)));
+                const xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
+                const maxHp = Math.max(5000, Math.floor(Number(raw.maxHp) || (25000 + (level - 1) * 4000)));
+                const hp = Math.max(1, Math.min(maxHp, Math.floor(Number(raw.hp) || maxHp)));
+                const gold = Math.max(0, Math.floor(Number(raw.gold) ?? base.gold));
+                const diamonds = Math.max(0, Math.floor(Number(raw.diamonds) ?? base.diamonds));
+
+                const unlocked = Array.isArray(raw.unlockedDesigns)
+                    ? raw.unlockedDesigns.filter((id) => Boolean(SHIP_DESIGNS[id]))
+                    : [];
+                if (!unlocked.includes('golden_sloop')) unlocked.unshift('golden_sloop');
+
+                const designId = SHIP_DESIGNS[raw.designId] ? raw.designId : 'golden_sloop';
+                if (!unlocked.includes(designId)) unlocked.push(designId);
+
+                const rawAmmo = raw.ammo && typeof raw.ammo === 'object' ? raw.ammo : {};
+                const rawItems = raw.items && typeof raw.items === 'object' ? raw.items : {};
+                const rawSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+                const rawStats = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
+                const rawQuests = raw.quests && typeof raw.quests === 'object' ? raw.quests : {};
+                const rawLan = raw.lan && typeof raw.lan === 'object' ? raw.lan : {};
+
+                const questsState = buildInitialQuests();
+                let anyUnlocked = false;
+                QUEST_DEFINITIONS.forEach((qDef, idx) => {
+                    const qRaw = rawQuests[qDef.id];
+                    if (qRaw && typeof qRaw === 'object') {
+                        const prog = Math.max(0, Math.floor(Number(qRaw.progress) || 0));
+                        const claimed = Boolean(qRaw.claimed);
+                        const completed = Boolean(qRaw.completed) || prog >= qDef.target || claimed;
+                        const unlockedFlag = idx === 0 ? true : Boolean(qRaw.unlocked) || completed;
+                        questsState[qDef.id] = { progress: prog, completed, claimed, unlocked: unlockedFlag };
+                        if (unlockedFlag) anyUnlocked = true;
+                    }
+                });
+                if (!anyUnlocked) questsState[QUEST_DEFINITIONS[0].id].unlocked = true;
+
+                const zoomVal = Number(rawSettings.zoom);
+                const clampedZoom = Number.isFinite(zoomVal) ? Math.max(0.65, Math.min(1.5, zoomVal)) : 1.0;
+
+                const logs = Array.isArray(raw.logs)
+                    ? raw.logs.filter((l) => typeof l === 'string').slice(-35)
+                    : base.logs;
+
+                return {
+                    shipName: cleanName,
+                    clanTag: 'SK1',
+                    level,
+                    xp,
+                    xpToNext,
+                    hp,
+                    maxHp,
+                    gold,
+                    diamonds,
+                    designId,
+                    unlockedDesigns: unlocked,
+                    sector: typeof raw.sector === 'string' ? raw.sector : '1/1',
+                    x: Number.isFinite(Number(raw.x)) ? Math.max(80, Math.min(WORLD_W - 80, Number(raw.x))) : base.x,
+                    y: Number.isFinite(Number(raw.y)) ? Math.max(80, Math.min(WORLD_H - 80, Number(raw.y))) : base.y,
+                    angle: Number.isFinite(Number(raw.angle)) ? Number(raw.angle) : base.angle,
+                    cannonBonus: Math.max(0, Math.floor(Number(raw.cannonBonus) || 0)),
+                    speedBonus: Math.max(0, Number(raw.speedBonus) || 0),
+                    stats: {
+                        kills: Math.max(0, Math.floor(Number(rawStats.kills) || 0)),
+                        glitters: Math.max(0, Math.floor(Number(rawStats.glitters) || 0)),
+                        damageDealt: Math.max(0, Math.floor(Number(rawStats.damageDealt) || 0))
+                    },
+                    quests: questsState,
+                    ammo: {
+                        normal: 999999,
+                        flame: Math.max(0, Math.floor(Number(rawAmmo.flame) ?? base.ammo.flame)),
+                        ice: Math.max(0, Math.floor(Number(rawAmmo.ice) ?? base.ammo.ice)),
+                        poison: Math.max(0, Math.floor(Number(rawAmmo.poison) ?? base.ammo.poison)),
+                        harpoon: Math.max(0, Math.floor(Number(rawAmmo.harpoon) ?? base.ammo.harpoon))
+                    },
+                    items: {
+                        heal: Math.max(0, Math.floor(Number(rawItems.heal) ?? base.items.heal)),
+                        speed: Math.max(0, Math.floor(Number(rawItems.speed) ?? base.items.speed))
+                    },
+                    settings: {
+                        zoom: clampedZoom,
+                        vsync: rawSettings.vsync !== false,
+                        showFps: rawSettings.showFps !== false,
+                        sound: rawSettings.sound !== false,
+                        haptics: rawSettings.haptics !== false
+                    },
+                    lan: {
+                        url: typeof rawLan.url === 'string' && rawLan.url.trim() ? rawLan.url.trim() : base.lan.url
+                    },
+                    logs: logs.length > 0 ? logs : base.logs
+                };
+            }
+
+            function loadGameState() {
+                try {
+                    const rawStr = localStorage.getItem(STORAGE_KEY);
+                    if (!rawStr) return createFreshSave();
+                    return sanitizeSave(JSON.parse(rawStr));
+                } catch (_) {
+                    return createFreshSave();
+                }
+            }
+
+            let saveData = loadGameState();
+            soundFX.enabled = saveData.settings.sound;
+            soundFX.hapticsEnabled = saveData.settings.haptics !== false;
+
+            function persistGameState() {
+                try {
+                    if (playerShip) {
+                        saveData.x = playerShip.x;
+                        saveData.y = playerShip.y;
+                        saveData.angle = playerShip.angle;
+                        saveData.hp = Math.max(0, Math.round(playerShip.hp));
+                        saveData.maxHp = Math.max(1000, Math.round(playerShip.maxHp));
+                    }
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+                    const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    if (dom.lastSavedLabel) dom.lastSavedLabel.textContent = `Son kayıt: ${nowStr}`;
+                    if (dom.saveIndicator) dom.saveIndicator.textContent = '● Kayıtlı';
+                } catch (_) {
+                    if (dom.saveIndicator) dom.saveIndicator.textContent = '○ Kayıt Hatası';
+                }
+            }
+
+            const dom = {
+                canvas: document.getElementById('gameCanvas'),
+                minimap: document.getElementById('minimapCanvas'),
+                sectorCodeLabel: document.getElementById('sectorCodeLabel'),
+                coordLabel: document.getElementById('coordLabel'),
+                saveIndicator: document.getElementById('saveIndicator'),
+                goldMiniLabel: document.getElementById('goldMiniLabel'),
+                goldHudText: document.getElementById('goldHudText'),
+                diamondHudText: document.getElementById('diamondHudText'),
+                lanStatusHud: document.getElementById('lanStatusHud'),
+                xpBarFill: document.getElementById('xpBarFill'),
+                xpBarText: document.getElementById('xpBarText'),
+                levelBadgeText: document.getElementById('levelBadgeText'),
+                hpBarFill: document.getElementById('hpBarFill'),
+                hpBarText: document.getElementById('hpBarText'),
+                chatLogBox: document.getElementById('chatLogBox'),
+                chatForm: document.getElementById('chatForm'),
+                chatInput: document.getElementById('chatInput'),
+                toggleChatSizeBtn: document.getElementById('toggleChatSizeBtn'),
+                fireCannonBtn: document.getElementById('fireCannonBtn'),
+                countHeal: document.getElementById('countHeal'),
+                countSpeed: document.getElementById('countSpeed'),
+                countHarpoon: document.getElementById('countHarpoon'),
+                countFlame: document.getElementById('countFlame'),
+                countIce: document.getElementById('countIce'),
+                countPoison: document.getElementById('countPoison'),
+                settingsModal: document.getElementById('settingsModal'),
+                closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+                lanModalStatus: document.getElementById('lanModalStatus'),
+                lanUrlInput: document.getElementById('lanUrlInput'),
+                lanConnectBtn: document.getElementById('lanConnectBtn'),
+                lanFeedback: document.getElementById('lanFeedback'),
+                currentShipNameLabel: document.getElementById('currentShipNameLabel'),
+                newShipNameInput: document.getElementById('newShipNameInput'),
+                renameShipBtn: document.getElementById('renameShipBtn'),
+                renameFeedback: document.getElementById('renameFeedback'),
+                zoomRangeInput: document.getElementById('zoomRangeInput'),
+                zoomPercentLabel: document.getElementById('zoomPercentLabel'),
+                resetZoomBtn: document.getElementById('resetZoomBtn'),
+                vsyncToggle: document.getElementById('vsyncToggle'),
+                fpsToggle: document.getElementById('fpsToggle'),
+                fpsCounterText: document.getElementById('fpsCounterText'),
+                soundToggle: document.getElementById('soundToggle'),
+                hapticToggle: document.getElementById('hapticToggle'),
+                lastSavedLabel: document.getElementById('lastSavedLabel'),
+                resetSaveBtn: document.getElementById('resetSaveBtn'),
+                resetConfirmBar: document.getElementById('resetConfirmBar'),
+                confirmResetBtn: document.getElementById('confirmResetBtn'),
+                cancelResetBtn: document.getElementById('cancelResetBtn'),
+                marketModal: document.getElementById('marketModal'),
+                closeMarketBtn: document.getElementById('closeMarketBtn'),
+                marketItemsContainer: document.getElementById('marketItemsContainer'),
+                marketFeedback: document.getElementById('marketFeedback'),
+                questsModal: document.getElementById('questsModal'),
+                closeQuestsBtn: document.getElementById('closeQuestsBtn'),
+                questsListContainer: document.getElementById('questsListContainer'),
+                questFeedback: document.getElementById('questFeedback'),
+                questBadgeDot: document.getElementById('questBadgeDot'),
+                mapModal: document.getElementById('mapModal'),
+                closeMapBtn: document.getElementById('closeMapBtn'),
+                respawnModal: document.getElementById('respawnModal'),
+                respawnShipBtn: document.getElementById('respawnShipBtn'),
+                fullscreenBtn: document.getElementById('fullscreenBtn'),
+                openMarketBtn: document.getElementById('openMarketBtn'),
+                openQuestsBtn: document.getElementById('openQuestsBtn'),
+                openMapModalBtn: document.getElementById('openMapModalBtn'),
+                openSettingsBtn: document.getElementById('openSettingsBtn'),
+                captainPortraitBtn: document.getElementById('captainPortraitBtn')
+            };
+
+            const ctx = dom.canvas.getContext('2d');
+            const miniCtx = dom.minimap.getContext('2d');
+
+            function fmtNum(n) {
+                const safe = Number.isFinite(Number(n)) ? Math.floor(Number(n)) : 0;
+                return safe.toLocaleString('tr-TR');
+            }
+
+            function fmtCompact(n) {
+                const safe = Number.isFinite(Number(n)) ? Math.floor(Number(n)) : 0;
+                if (safe >= 1000000) return `${(safe / 1000000).toFixed(1)}m`;
+                if (safe >= 1000) return `${Math.round(safe / 1000)}k`;
+                return String(safe);
+            }
+
+            function appendLog(msg, shouldSave = true) {
+                if (!msg || typeof msg !== 'string') return;
+                const line = document.createElement('div');
+                line.textContent = msg;
+                dom.chatLogBox.appendChild(line);
+                while (dom.chatLogBox.children.length > 40) {
+                    dom.chatLogBox.removeChild(dom.chatLogBox.firstChild);
+                }
+                dom.chatLogBox.scrollTop = dom.chatLogBox.scrollHeight;
+                if (shouldSave) {
+                    saveData.logs.push(msg);
+                    if (saveData.logs.length > 35) saveData.logs = saveData.logs.slice(-35);
+                    persistGameState();
+                }
+            }
+
+            function renderInitialLogs() {
+                dom.chatLogBox.innerHTML = '';
+                saveData.logs.forEach((l) => appendLog(l, false));
+            }
+
+            const lanClient = {
+                ws: null,
+                connected: false,
+                myId: null,
+                peers: new Map(),
+                sendTimer: 0,
+
+                updateStatusUI(label, colorClass, btnLabel) {
+                    dom.lanStatusHud.textContent = label;
+                    dom.lanStatusHud.className = `font-semibold ${colorClass}`;
+                    dom.lanModalStatus.textContent = label;
+                    dom.lanModalStatus.className = `font-semibold ${colorClass}`;
+                    if (btnLabel) dom.lanConnectBtn.textContent = btnLabel;
+                },
+
+                sendJoin() {
+                    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+                    this.ws.send(JSON.stringify({
+                        type: 'join',
+                        sector: saveData.sector,
+                        name: saveData.shipName,
+                        clan: saveData.clanTag,
+                        designId: saveData.designId,
+                        x: playerShip.x,
+                        y: playerShip.y,
+                        angle: playerShip.angle,
+                        hp: playerShip.hp,
+                        maxHp: playerShip.maxHp
+                    }));
+                },
+
+                sendState() {
+                    if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.connected) return;
+                    this.ws.send(JSON.stringify({
+                        type: 'state',
+                        name: saveData.shipName,
+                        designId: saveData.designId,
+                        x: playerShip.x,
+                        y: playerShip.y,
+                        angle: playerShip.angle,
+                        hp: playerShip.hp,
+                        maxHp: playerShip.maxHp
+                    }));
+                },
+
+                sendChat(text) {
+                    if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.connected) return false;
+                    this.ws.send(JSON.stringify({
+                        type: 'chat',
+                        sender: `${saveData.shipName} [${saveData.clanTag}]`,
+                        text
+                    }));
+                    return true;
+                },
+
+                disconnect() {
+                    if (this.ws) {
+                        try {
+                            this.ws.close();
+                        } catch (_) {}
+                        this.ws = null;
+                    }
+                    this.connected = false;
+                    this.myId = null;
+                    this.peers.clear();
+                    this.updateStatusUI('Kapalı', 'text-amber-300/80', 'Bağlan');
+                },
+
+                connect(rawUrl) {
+                    const url = String(rawUrl || '').trim();
+                    if (!url.startsWith('ws://') && !url.startsWith('wss://')) {
+                        dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+                        dom.lanFeedback.textContent = 'Adres ws:// veya wss:// ile başlamalıdır.';
+                        return;
+                    }
+
+                    this.disconnect();
+                    saveData.lan.url = url;
+                    persistGameState();
+
+                    this.updateStatusUI('Bağlanıyor...', 'text-yellow-300', 'Ayrıl');
+                    dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-yellow-300';
+                    dom.lanFeedback.textContent = `${url} adresine bağlanılıyor...`;
+
+                    let socket;
+                    try {
+                        socket = new WebSocket(url);
+                    } catch (_) {
+                        this.updateStatusUI('Hata', 'text-red-400', 'Bağlan');
+                        dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+                        dom.lanFeedback.textContent = 'WebSocket bağlantısı başlatılamadı.';
+                        return;
+                    }
+
+                    this.ws = socket;
+
+                    socket.addEventListener('open', () => {
+                        if (this.ws !== socket) return;
+                        this.connected = true;
+                        this.updateStatusUI('LAN Aktif', 'text-emerald-400', 'Ayrıl');
+                        dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-emerald-400';
+                        dom.lanFeedback.textContent = 'LAN sunucusuna bağlandın!';
+                        appendLog(`🌐 LAN sunucusuna bağlanıldı (${url}).`);
+                        this.sendJoin();
+                    });
+
+                    socket.addEventListener('message', (ev) => {
+                        if (this.ws !== socket) return;
+                        let msg;
+                        try {
+                            msg = JSON.parse(ev.data);
+                        } catch (_) {
+                            return;
+                        }
+
+                        if (msg.type === 'welcome') {
+                            this.myId = msg.id;
+                            this.peers.clear();
+                            if (Array.isArray(msg.peers)) {
+                                msg.peers.forEach((p) => {
+                                    if (p && p.id && p.id !== this.myId) {
+                                        this.peers.set(p.id, p);
+                                    }
+                                });
+                            }
+                            appendLog(`⚓ Sektörde ${this.peers.size} LAN kaptanı bulundu.`);
+                        } else if (msg.type === 'player_update' && msg.player && msg.player.id) {
+                            if (msg.player.id === this.myId) return;
+                            const existed = this.peers.has(msg.player.id);
+                            this.peers.set(msg.player.id, msg.player);
+                            if (!existed && msg.player.name) {
+                                appendLog(`🚢 ${msg.player.name} [${msg.player.clan || 'SK1'}] denize katıldı.`);
+                            }
+                        } else if (msg.type === 'leave' && msg.id) {
+                            const leftPeer = this.peers.get(msg.id);
+                            this.peers.delete(msg.id);
+                            if (leftPeer && leftPeer.name) {
+                                appendLog(`👋 ${leftPeer.name} LAN sunucusundan ayrıldı.`);
+                            }
+                        } else if (msg.type === 'chat' && msg.text) {
+                            appendLog(`[LAN] ${msg.sender || 'Kaptan'}: ${msg.text}`);
+                        }
+                    });
+
+                    socket.addEventListener('close', () => {
+                        if (this.ws !== socket) return;
+                        const wasConnected = this.connected;
+                        this.ws = null;
+                        this.connected = false;
+                        this.myId = null;
+                        this.peers.clear();
+                        this.updateStatusUI('Kapalı', 'text-amber-300/80', 'Bağlan');
+                        dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-amber-200/80';
+                        dom.lanFeedback.textContent = 'LAN bağlantısı kapalı.';
+                        if (wasConnected) {
+                            appendLog('🔌 LAN sunucusu bağlantısı kesildi.');
+                        }
+                    });
+
+                    socket.addEventListener('error', () => {
+                        if (this.ws !== socket) return;
+                        dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+                        dom.lanFeedback.textContent = 'Sunucuya ulaşılamadı. Sunucu açık mı ve IP doğru mu?';
+                    });
+                }
+            };
+
+            let viewW = window.innerWidth;
+            let viewH = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function handleResize() {
+                viewW = Math.max(320, window.innerWidth);
+                viewH = Math.max(240, window.innerHeight);
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                dom.canvas.width = Math.floor(viewW * dpr);
+                dom.canvas.height = Math.floor(viewH * dpr);
+            }
+            window.addEventListener('resize', handleResize);
+            window.addEventListener('orientationchange', () => {
+                setTimeout(handleResize, 120);
+            });
+            handleResize();
+
+            const islands = [
+                { x: 420, y: 380, r: 95, name: 'Kayıp Kayalık' },
+                { x: 1840, y: 420, r: 115, name: 'Fırtına Burnu' },
+                { x: 520, y: 1380, r: 105, name: 'Mercan Adası' },
+                { x: 1920, y: 1340, r: 95, name: 'Korsan Sığınağı' },
+                { x: 1220, y: 520, r: 70, name: 'Gözcü Kayası' }
+            ];
+
+            const playerShip = {
+                x: saveData.x,
+                y: saveData.y,
+                angle: saveData.angle,
+                speed: 0,
+                maxSpeed: 3.1,
+                boostTimer: 0,
+                hp: saveData.hp,
+                maxHp: saveData.maxHp,
+                radius: 26,
+                range: 360,
+                fireCooldown: 0,
+                healCooldown: 0,
+                speedCooldown: 0
+            };
+
+            let moveTarget = null;
+            let lockedTarget = null;
+            let selectedAmmo = 'normal';
+            let firingActive = false;
+            let enemies = [];
+            let glitters = [];
+            let projectiles = [];
+            let particles = [];
+            let floatingTexts = [];
+            let wakes = [];
+            let simTime = 0;
+            let isDead = false;
+
+            const camera = {
+                x: 0,
+                y: 0
+            };
+
+            function clampCamera() {
+                const zoom = saveData.settings.zoom || 1.0;
+                const worldViewW = viewW / zoom;
+                const worldViewH = viewH / zoom;
+                const desiredX = playerShip.x - worldViewW * 0.5;
+                const desiredY = playerShip.y - worldViewH * 0.5;
+                if (WORLD_W <= worldViewW) {
+                    camera.x = (WORLD_W - worldViewW) * 0.5;
+                } else {
+                    camera.x = Math.max(0, Math.min(WORLD_W - worldViewW, desiredX));
+                }
+                if (WORLD_H <= worldViewH) {
+                    camera.y = (WORLD_H - worldViewH) * 0.5;
+                } else {
+                    camera.y = Math.max(0, Math.min(WORLD_H - worldViewH, desiredY));
+                }
+            }
+
+            function spawnEnemy(kind) {
+                let sx = 600;
+                let sy = 600;
+                for (let attempt = 0; attempt < 30; attempt++) {
+                    const tx = 140 + Math.random() * (WORLD_W - 280);
+                    const ty = 140 + Math.random() * (WORLD_H - 280);
+                    const farFromPlayer = Math.hypot(tx - playerShip.x, ty - playerShip.y) > 220;
+                    const clearOfIslands = islands.every((isl) => Math.hypot(tx - isl.x, ty - isl.y) > isl.r + 75);
+                    if (farFromPlayer && clearOfIslands) {
+                        sx = tx;
+                        sy = ty;
+                        break;
+                    }
+                }
+
+                if (kind === 'monster') {
+                    enemies.push({
+                        id: 'mob_' + Math.random().toString(36).slice(2, 9),
+                        kind: 'monster',
+                        name: 'Deniz Canavarı',
+                        x: sx,
+                        y: sy,
+                        angle: Math.random() * Math.PI * 2,
+                        speed: 1.05,
+                        hp: 6500,
+                        maxHp: 6500,
+                        radius: 24,
+                        range: 195,
+                        damage: 320,
+                        fireCd: 75 + Math.random() * 55,
+                        aggro: false,
+                        patrolTimer: 60 + Math.random() * 90,
+                        goldReward: 650,
+                        diamondReward: 25,
+                        xpReward: 420
+                    });
+                } else {
+                    const variants = ['Peter Easton', 'Peter Easton', 'Kara Korsan'];
+                    const name = variants[Math.floor(Math.random() * variants.length)];
+                    enemies.push({
+                        id: 'npc_' + Math.random().toString(36).slice(2, 9),
+                        kind: 'ship',
+                        name,
+                        x: sx,
+                        y: sy,
+                        angle: Math.random() * Math.PI * 2,
+                        speed: 1.25,
+                        hp: 9500,
+                        maxHp: 9500,
+                        radius: 26,
+                        range: 310,
+                        damage: 450,
+                        fireCd: 70 + Math.random() * 55,
+                        aggro: false,
+                        patrolTimer: 60 + Math.random() * 90,
+                        goldReward: 950,
+                        diamondReward: 30,
+                        xpReward: 550
+                    });
+                }
+            }
+
+            function spawnGlitter() {
+                glitters.push({
+                    x: 120 + Math.random() * (WORLD_W - 240),
+                    y: 120 + Math.random() * (WORLD_H - 240),
+                    phase: Math.random() * Math.PI * 2,
+                    isDiamond: Math.random() < 0.35
+                });
+            }
+
+            function populateWorld() {
+                enemies = [];
+                glitters = [];
+                projectiles = [];
+                particles = [];
+                floatingTexts = [];
+                wakes = [];
+                lockedTarget = null;
+                for (let i = 0; i < 8; i++) spawnEnemy('ship');
+                for (let i = 0; i < 4; i++) spawnEnemy('monster');
+                for (let i = 0; i < 22; i++) spawnGlitter();
+                clampCamera();
+            }
+
+            function syncHUD() {
+                dom.sectorCodeLabel.textContent = saveData.sector;
+                const gx = Math.max(1, Math.min(99, Math.round((playerShip.x / WORLD_W) * 99)));
+                const gy = Math.max(1, Math.min(99, Math.round((playerShip.y / WORLD_H) * 99)));
+                dom.coordLabel.textContent = `${gx}/${gy}`;
+
+                dom.goldMiniLabel.textContent = `${fmtCompact(saveData.gold)} 🪙`;
+                dom.goldHudText.textContent = fmtNum(saveData.gold);
+                dom.diamondHudText.textContent = fmtNum(saveData.diamonds);
+
+                const xpPct = Math.max(0, Math.min(100, (saveData.xp / Math.max(1, saveData.xpToNext)) * 100));
+                dom.xpBarFill.style.width = `${xpPct}%`;
+                dom.xpBarText.textContent = `${fmtCompact(saveData.xp)} / ${fmtCompact(saveData.xpToNext)} TP`;
+                dom.levelBadgeText.textContent = String(saveData.level);
+
+                const hpSafe = Math.max(0, Math.min(playerShip.maxHp, playerShip.hp));
+                const hpPct = (hpSafe / Math.max(1, playerShip.maxHp)) * 100;
+                dom.hpBarFill.style.width = `${hpPct}%`;
+                dom.hpBarText.textContent = `${fmtNum(hpSafe)} / ${fmtNum(playerShip.maxHp)}`;
+
+                dom.countHeal.textContent = fmtCompact(saveData.items.heal);
+                dom.countSpeed.textContent = fmtCompact(saveData.items.speed);
+                dom.countHarpoon.textContent = fmtCompact(saveData.ammo.harpoon);
+                dom.countFlame.textContent = fmtCompact(saveData.ammo.flame);
+                dom.countIce.textContent = fmtCompact(saveData.ammo.ice);
+                dom.countPoison.textContent = fmtCompact(saveData.ammo.poison);
+
+                const hasClaimable = QUEST_DEFINITIONS.some((qDef) => {
+                    const st = saveData.quests[qDef.id];
+                    return st && st.unlocked && st.completed && !st.claimed;
+                });
+                dom.questBadgeDot.classList.toggle('hidden', !hasClaimable);
+
+                dom.currentShipNameLabel.textContent = saveData.shipName;
+                const zoomPct = Math.round(saveData.settings.zoom * 100);
+                dom.zoomRangeInput.value = saveData.settings.zoom.toFixed(2);
+                dom.zoomPercentLabel.textContent = `${zoomPct}% (${saveData.settings.zoom.toFixed(2)}x)`;
+                dom.vsyncToggle.checked = Boolean(saveData.settings.vsync);
+                dom.fpsToggle.checked = Boolean(saveData.settings.showFps);
+                dom.fpsCounterText.classList.toggle('hidden', !saveData.settings.showFps);
+                dom.soundToggle.checked = Boolean(saveData.settings.sound);
+                dom.hapticToggle.checked = saveData.settings.haptics !== false;
+            }
+
+            function advanceQuests(type, amount) {
+                const inc = Math.max(0, Math.floor(Number(amount) || 0));
+                if (inc <= 0) return;
+
+                if (type === 'kills') saveData.stats.kills += inc;
+                else if (type === 'glitters') saveData.stats.glitters += inc;
+                else if (type === 'damage') saveData.stats.damageDealt += inc;
+
+                QUEST_DEFINITIONS.forEach((qDef) => {
+                    const st = saveData.quests[qDef.id];
+                    if (!st || !st.unlocked || st.claimed) return;
+
+                    let currentVal = 0;
+                    if (qDef.type === 'kills') currentVal = saveData.stats.kills;
+                    else if (qDef.type === 'glitters') currentVal = saveData.stats.glitters;
+                    else if (qDef.type === 'damage') currentVal = saveData.stats.damageDealt;
+
+                    st.progress = Math.min(qDef.target, currentVal);
+                    if (st.progress >= qDef.target && !st.completed) {
+                        st.completed = true;
+                        appendLog(`📜 Görev Tamamlandı: "${qDef.title}" — Ödülünü Görevler menüsünden al!`);
+                    }
+                });
+            }
+
+            function renderQuestsModal() {
+                dom.questsListContainer.innerHTML = '';
+                dom.questFeedback.textContent = '';
+
+                QUEST_DEFINITIONS.forEach((qDef, idx) => {
+                    const st = saveData.quests[qDef.id] || { progress: 0, completed: false, claimed: false, unlocked: idx === 0 };
+                    const pct = Math.max(0, Math.min(100, (st.progress / Math.max(1, qDef.target)) * 100));
+
+                    const card = document.createElement('div');
+                    card.className = `rounded-lg p-3 border ${
+                        st.claimed
+                            ? 'bg-black/25 border-amber-900/50 opacity-75'
+                            : st.unlocked
+                                ? 'bg-black/50 border-amber-600/80'
+                                : 'bg-black/20 border-stone-800 opacity-60'
+                    }`;
+
+                    let actionHtml = '';
+                    if (!st.unlocked) {
+                        actionHtml = `<span class="text-[11px] font-semibold text-stone-400">🔒 Önceki görevi tamamla</span>`;
+                    } else if (st.claimed) {
+                        actionHtml = `<span class="text-[11px] font-bold text-emerald-400">✓ Ödül Alındı</span>`;
+                    } else if (st.completed) {
+                        actionHtml = `<button type="button" data-claim-id="${qDef.id}" class="claim-quest-btn gold-pill-btn px-3 py-1.5 rounded text-xs font-bold text-yellow-200">🎁 Ödülü Al</button>`;
+                    } else {
+                        actionHtml = `<span class="text-[11px] font-semibold text-amber-300">Devam Ediyor</span>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-xs text-amber-200">${qDef.title}</div>
+                                <div class="text-[11px] text-amber-100/75 mt-0.5">${qDef.desc}</div>
+                            </div>
+                            <div class="shrink-0">${actionHtml}</div>
+                        </div>
+                        <div class="mt-2">
+                            <div class="flex items-center justify-between text-[10px] text-amber-200/80 mb-1">
+                                <span>İlerleme: ${fmtNum(st.progress)} / ${fmtNum(qDef.target)}</span>
+                                <span>Ödül: ${fmtNum(qDef.rewardGold)} 🪙 · ${fmtNum(qDef.rewardDiamond)} 💎 · ${fmtNum(qDef.rewardXp)} TP</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-amber-900/60">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                    `;
+
+                    const claimBtn = card.querySelector('.claim-quest-btn');
+                    if (claimBtn) {
+                        claimBtn.addEventListener('click', () => {
+                            if (st.claimed || !st.completed) return;
+                            st.claimed = true;
+                            const nextDef = QUEST_DEFINITIONS[idx + 1];
+                            if (nextDef && saveData.quests[nextDef.id]) {
+                                saveData.quests[nextDef.id].unlocked = true;
+                                appendLog(`📜 Yeni görev açıldı: "${nextDef.title}"`);
+                            }
+                            soundFX.playCoin();
+                            grantReward(qDef.rewardXp, qDef.rewardGold, qDef.rewardDiamond, `Görev Ödülü (${qDef.title})`);
+                            dom.questFeedback.textContent = `"${qDef.title}" görevinin ödülü kasana eklendi!`;
+                            renderQuestsModal();
+                        });
+                    }
+
+                    dom.questsListContainer.appendChild(card);
+                });
+            }
+
+            function grantReward(xpGain, goldGain, diamondGain, label) {
+                saveData.gold += Math.max(0, Math.floor(goldGain));
+                saveData.diamonds += Math.max(0, Math.floor(diamondGain));
+                saveData.xp += Math.max(0, Math.floor(xpGain));
+
+                let leveledUp = false;
+                while (saveData.xp >= saveData.xpToNext) {
+                    saveData.xp -= saveData.xpToNext;
+                    saveData.level += 1;
+                    saveData.xpToNext = Math.floor(1000 + (saveData.level - 1) * 650);
+                    playerShip.maxHp += 4000;
+                    playerShip.hp = playerShip.maxHp;
+                    saveData.cannonBonus += 120;
+                    leveledUp = true;
+                }
+
+                if (leveledUp) {
+                    appendLog(`🌟 SEVİYE ATLADIN! Yeni Seviye: ${saveData.level} · Can ve top gücü arttı!`);
+                    floatingTexts.push({
+                        x: playerShip.x,
+                        y: playerShip.y - 45,
+                        text: `SEVİYE ${saveData.level}!`,
+                        color: '#fde047',
+                        life: 75
+                    });
+                }
+
+                if (label) {
+                    appendLog(`🏆 ${label}: +${fmtNum(goldGain)} Altın, +${fmtNum(diamondGain)} Elmas, +${fmtNum(xpGain)} TP`);
+                }
+                syncHUD();
+                persistGameState();
+            }
+
+            function screenToWorld(clientX, clientY) {
+                const rect = dom.canvas.getBoundingClientRect();
+                const sx = clientX - rect.left;
+                const sy = clientY - rect.top;
+                const zoom = saveData.settings.zoom || 1.0;
+                return {
+                    x: sx / zoom + camera.x,
+                    y: sy / zoom + camera.y
+                };
+            }
+
+            function handleCanvasTap(clientX, clientY) {
+                if (isDead) return;
+                soundFX.ensureCtx();
+                const worldPt = screenToWorld(clientX, clientY);
+
+                let clickedEnemy = null;
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    if (Math.hypot(worldPt.x - en.x, worldPt.y - en.y) <= en.radius + 26) {
+                        clickedEnemy = en;
+                        break;
+                    }
+                }
+
+                if (clickedEnemy) {
+                    lockedTarget = clickedEnemy;
+                    if (clickedEnemy.kind === 'monster' && saveData.ammo.harpoon > 0) {
+                        selectAmmoSlot('harpoon');
+                    }
+                    floatingTexts.push({
+                        x: clickedEnemy.x,
+                        y: clickedEnemy.y - 32,
+                        text: `HEDEF: ${clickedEnemy.name}`,
+                        color: '#fca5a5',
+                        life: 40
+                    });
+                } else {
+                    const nearIsland = islands.find((isl) => Math.hypot(worldPt.x - isl.x, worldPt.y - isl.y) < isl.r + 18);
+                    if (!nearIsland) {
+                        moveTarget = {
+                            x: Math.max(50, Math.min(WORLD_W - 50, worldPt.x)),
+                            y: Math.max(50, Math.min(WORLD_H - 50, worldPt.y))
+                        };
+                    }
+                }
+            }
+
+            dom.canvas.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                handleCanvasTap(e.clientX, e.clientY);
+            });
+
+            dom.minimap.addEventListener('pointerdown', (e) => {
+                if (isDead) return;
+                const rect = dom.minimap.getBoundingClientRect();
+                const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+                const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+                moveTarget = {
+                    x: nx * WORLD_W,
+                    y: ny * WORLD_H
+                };
+            });
+
+            function getAmmoDamage(ammoKey) {
+                const base = 750 + (saveData.level - 1) * 180 + saveData.cannonBonus;
+                if (ammoKey === 'flame') return Math.round(base * 1.45);
+                if (ammoKey === 'ice') return Math.round(base * 1.35);
+                if (ammoKey === 'poison') return Math.round(base * 1.55);
+                if (ammoKey === 'harpoon') return Math.round(base * 1.85);
+                return base;
+            }
+
+            function getAmmoColor(ammoKey) {
+                if (ammoKey === 'flame') return '#fb923c';
+                if (ammoKey === 'ice') return '#38bdf8';
+                if (ammoKey === 'poison') return '#4ade80';
+                if (ammoKey === 'harpoon') return '#facc15';
+                return '#e2e8f0';
+            }
+
+            function selectAmmoSlot(ammoKey) {
+                const validKeys = ['normal', 'flame', 'ice', 'poison', 'harpoon'];
+                if (!validKeys.includes(ammoKey)) return;
+                selectedAmmo = ammoKey;
+                document.querySelectorAll('.ammo-slot').forEach((slot) => {
+                    slot.classList.toggle('active-slot', slot.dataset.ammo === ammoKey);
+                });
+            }
+
+            function fireBroadsideAtTarget() {
+                if (isDead || playerShip.fireCooldown > 0) return;
+                if (!lockedTarget || lockedTarget.hp <= 0) {
+                    lockedTarget = null;
+                    return;
+                }
+
+                const distToTarget = Math.hypot(lockedTarget.x - playerShip.x, lockedTarget.y - playerShip.y);
+                if (distToTarget > playerShip.range) {
+                    floatingTexts.push({
+                        x: playerShip.x,
+                        y: playerShip.y - 36,
+                        text: 'Menzil Dışı!',
+                        color: '#fdba74',
+                        life: 35
+                    });
+                    playerShip.fireCooldown = 18;
+                    return;
+                }
+
+                let activeKey = selectedAmmo;
+                if (activeKey !== 'normal') {
+                    if ((saveData.ammo[activeKey] || 0) <= 0) {
+                        appendLog(`⚠️ Seçili gülle bitti, Standart Gülle'ye geçildi.`);
+                        selectAmmoSlot('normal');
+                        activeKey = 'normal';
+                    } else {
+                        saveData.ammo[activeKey] -= 1;
+                    }
+                }
+
+                const dmg = getAmmoDamage(activeKey);
+                const col = getAmmoColor(activeKey);
+                const aimAngle = Math.atan2(lockedTarget.y - playerShip.y, lockedTarget.x - playerShip.x);
+
+                const perpX = -Math.sin(aimAngle) * 10;
+                const perpY = Math.cos(aimAngle) * 10;
+                for (const sign of [-1, 1]) {
+                    projectiles.push({
+                        fromPlayer: true,
+                        x: playerShip.x + perpX * sign,
+                        y: playerShip.y + perpY * sign,
+                        vx: Math.cos(aimAngle) * 10.5,
+                        vy: Math.sin(aimAngle) * 10.5,
+                        target: lockedTarget,
+                        damage: Math.round(dmg * 0.55),
+                        color: col,
+                        isHarpoon: activeKey === 'harpoon',
+                        life: 55
+                    });
+                }
+
+                playerShip.fireCooldown = 28;
+                soundFX.playCannon();
+                syncHUD();
+            }
+
+            function useHealItem() {
+                if (isDead || playerShip.healCooldown > 0) return;
+                if (saveData.items.heal <= 0) {
+                    floatingTexts.push({ x: playerShip.x, y: playerShip.y - 35, text: 'Tamir Bitti!', color: '#fca5a5', life: 35 });
+                    return;
+                }
+                if (playerShip.hp >= playerShip.maxHp) return;
+                saveData.items.heal -= 1;
+                const healAmt = Math.round(playerShip.maxHp * 0.35);
+                playerShip.hp = Math.min(playerShip.maxHp, playerShip.hp + healAmt);
+                playerShip.healCooldown = 45;
+                soundFX.playCoin();
+                floatingTexts.push({ x: playerShip.x, y: playerShip.y - 38, text: `+${fmtNum(healAmt)} CAN`, color: '#4ade80', life: 45 });
+                appendLog(`🛠️ Hızlı Tamir kullanıldı: +${fmtNum(healAmt)} can yenilendi.`);
+                syncHUD();
+                persistGameState();
+            }
+
+            function useSpeedItem() {
+                if (isDead || playerShip.speedCooldown > 0) return;
+                if (saveData.items.speed <= 0) {
+                    floatingTexts.push({ x: playerShip.x, y: playerShip.y - 35, text: 'Hız Kalmadı!', color: '#fca5a5', life: 35 });
+                    return;
+                }
+                saveData.items.speed -= 1;
+                playerShip.boostTimer = 240;
+                playerShip.speedCooldown = 60;
+                soundFX.playCoin();
+                floatingTexts.push({ x: playerShip.x, y: playerShip.y - 38, text: 'YELKEN HIZI!', color: '#38bdf8', life: 45 });
+                appendLog(`💨 Yelken Hızı aktif! Gemin 4 saniye boyunca hızlandı.`);
+                syncHUD();
+                persistGameState();
+            }
+
+            window.addEventListener('keydown', (e) => {
+                const tag = document.activeElement && document.activeElement.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    firingActive = true;
+                    dom.fireCannonBtn.classList.add('firing');
+                    fireBroadsideAtTarget();
+                } else if (e.key === '1') {
+                    useHealItem();
+                } else if (e.key === '2') {
+                    useSpeedItem();
+                } else if (e.key === '3') {
+                    selectAmmoSlot('harpoon');
+                } else if (e.key === '4') {
+                    selectAmmoSlot('normal');
+                } else if (e.key === '5') {
+                    selectAmmoSlot('flame');
+                } else if (e.key === '6') {
+                    selectAmmoSlot('ice');
+                } else if (e.key === '7') {
+                    selectAmmoSlot('poison');
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') {
+                    firingActive = false;
+                    dom.fireCannonBtn.classList.remove('firing');
+                }
+            });
+
+            dom.fireCannonBtn.addEventListener('pointerdown', (e) => {
+                e.stopPropagation();
+                firingActive = true;
+                dom.fireCannonBtn.classList.add('firing');
+                fireBroadsideAtTarget();
+            });
+            window.addEventListener('pointerup', () => {
+                firingActive = false;
+                dom.fireCannonBtn.classList.remove('firing');
+            });
+
+            document.getElementById('slotHeal').addEventListener('click', useHealItem);
+            document.getElementById('slotSpeed').addEventListener('click', useSpeedItem);
+            document.querySelectorAll('.ammo-slot').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.ammo) selectAmmoSlot(btn.dataset.ammo);
+                });
+            });
+
+            dom.openMarketBtn.addEventListener('click', () => {
+                renderMarketItems();
+                dom.marketModal.classList.remove('hidden');
+            });
+            dom.closeMarketBtn.addEventListener('click', () => dom.marketModal.classList.add('hidden'));
+            dom.captainPortraitBtn.addEventListener('click', () => {
+                renderQuestsModal();
+                dom.questsModal.classList.remove('hidden');
+            });
+
+            let activeMarketTab = 'ammo';
+
+            const MARKET_CATALOG = {
+                ammo: [
+                    { id: 'flame_5k', title: '🔥 Alevli Gülle (5.000)', desc: 'Yüksek ateş hasarı verir.', gold: 3000, diamond: 0, apply: () => { saveData.ammo.flame += 5000; } },
+                    { id: 'ice_5k', title: '❄️ Buz Güllesi (5.000)', desc: 'Güçlü dondurucu gülle.', gold: 0, diamond: 120, apply: () => { saveData.ammo.ice += 5000; } },
+                    { id: 'poison_5k', title: '🟢 Zehir Güllesi (5.000)', desc: 'Ağır zehirli borda güllesi.', gold: 0, diamond: 150, apply: () => { saveData.ammo.poison += 5000; } },
+                    { id: 'harpoon_250', title: '🔱 Zıpkın (250)', desc: 'Deniz canavarlarına yüksek hasar.', gold: 2000, diamond: 0, apply: () => { saveData.ammo.harpoon += 250; } }
+                ],
+                shipyard: [
+                    {
+                        id: 'design_golden_sloop',
+                        title: '🚢 Altın Sancak Kalyonu',
+                        desc: 'Klasik altın bordalı başlangıç kalyonu.',
+                        gold: 0,
+                        diamond: 0,
+                        designId: 'golden_sloop'
+                    },
+                    {
+                        id: 'design_peter_easton',
+                        title: '🏴‍☠️ Kızıl Korsan Kalyonu',
+                        desc: 'Koyu ahşap gövdeli savaş kalyonu.',
+                        gold: 12000,
+                        diamond: 0,
+                        designId: 'peter_easton'
+                    },
+                    {
+                        id: 'design_admiral_galleon',
+                        title: '⚓ Amiral Zırhlı Kalyonu',
+                        desc: 'Zırhlı koyu gövde & mavi yelkenler.',
+                        gold: 0,
+                        diamond: 250,
+                        designId: 'admiral_galleon'
+                    },
+                    {
+                        id: 'cannon_upgrade',
+                        title: '💣 Top Barut Yükseltmesi (+150 Hasar)',
+                        desc: 'Tüm top atışlarına kalıcı hasar ekler.',
+                        gold: 9000,
+                        diamond: 0,
+                        apply: () => { saveData.cannonBonus += 150; }
+                    }
+                ],
+                crew: [
+                    { id: 'heal_20', title: '🛠️ Hızlı Tamir Paketi (20)', desc: 'Anında %35 can yeniler.', gold: 2500, diamond: 0, apply: () => { saveData.items.heal += 20; } },
+                    { id: 'speed_15', title: '💨 Yelken Hızı Paketi (15)', desc: 'Gemiyi geçici olarak hızlandırır.', gold: 0, diamond: 100, apply: () => { saveData.items.speed += 15; } },
+                    { id: 'hull_hp', title: '🛡️ Gövde Zırhı (+5.000 Maks Can)', desc: 'Geminin azami canını artırır.', gold: 0, diamond: 180, apply: () => { playerShip.maxHp += 5000; playerShip.hp = playerShip.maxHp; } }
+                ]
+            };
+
+            function renderMarketItems() {
+                dom.marketItemsContainer.innerHTML = '';
+                dom.marketFeedback.textContent = '';
+                document.querySelectorAll('.market-tab-btn').forEach((btn) => {
+                    const isActive = btn.dataset.marketTab === activeMarketTab;
+                    btn.classList.toggle('text-yellow-200', isActive);
+                    btn.classList.toggle('border-yellow-300', isActive);
+                    btn.classList.toggle('text-amber-200', !isActive);
+                    btn.classList.toggle('border-amber-700', !isActive);
+                });
+
+                const list = MARKET_CATALOG[activeMarketTab] || [];
+                list.forEach((item) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-black/45 border border-amber-800/80 rounded-lg p-3 flex flex-col justify-between gap-2';
+
+                    let btnText = '';
+                    let isEquipped = false;
+                    let isOwnedDesign = false;
+
+                    if (item.designId) {
+                        isEquipped = saveData.designId === item.designId;
+                        isOwnedDesign = saveData.unlockedDesigns.includes(item.designId);
+                        if (isEquipped) btnText = '✓ Aktif Tasarım';
+                        else if (isOwnedDesign) btnText = 'Tasarımı Kuşan';
+                        else if (item.diamond > 0) btnText = `Satın Al (${fmtNum(item.diamond)} 💎)`;
+                        else if (item.gold > 0) btnText = `Satın Al (${fmtNum(item.gold)} 🪙)`;
+                        else btnText = 'Ücretsiz Seç';
+                    } else {
+                        btnText = item.diamond > 0
+                            ? `Satın Al (${fmtNum(item.diamond)} 💎)`
+                            : `Satın Al (${fmtNum(item.gold)} 🪙)`;
+                    }
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="font-bold text-xs text-amber-200">${item.title}</div>
+                            <div class="text-[11px] text-amber-100/70 mt-0.5">${item.desc}</div>
+                        </div>
+                        <button type="button" class="gold-pill-btn py-1.5 px-2.5 rounded text-[11px] font-bold ${isEquipped ? 'text-emerald-300' : 'text-yellow-200'}">${btnText}</button>
+                    `;
+
+                    const actionBtn = card.querySelector('button');
+                    actionBtn.addEventListener('click', () => {
+                        if (item.designId) {
+                            if (isEquipped) return;
+                            if (!isOwnedDesign) {
+                                if (item.diamond > 0 && saveData.diamonds < item.diamond) {
+                                    dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-red-400';
+                                    dom.marketFeedback.textContent = 'Yetersiz Elmas!';
+                                    return;
+                                }
+                                if (item.gold > 0 && saveData.gold < item.gold) {
+                                    dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-red-400';
+                                    dom.marketFeedback.textContent = 'Yetersiz Altın!';
+                                    return;
+                                }
+                                saveData.diamonds -= item.diamond || 0;
+                                saveData.gold -= item.gold || 0;
+                                saveData.unlockedDesigns.push(item.designId);
+                            }
+                            saveData.designId = item.designId;
+                            soundFX.playCoin();
+                            dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-emerald-400';
+                            dom.marketFeedback.textContent = `${item.title} gemine uygulandı!`;
+                            appendLog(`🚢 Gemi tasarımı değiştirildi: ${item.title}`);
+                            syncHUD();
+                            persistGameState();
+                            lanClient.sendState();
+                            renderMarketItems();
+                            return;
+                        }
+
+                        if (item.diamond > 0 && saveData.diamonds < item.diamond) {
+                            dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-red-400';
+                            dom.marketFeedback.textContent = 'Yetersiz Elmas!';
+                            return;
+                        }
+                        if (item.gold > 0 && saveData.gold < item.gold) {
+                            dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-red-400';
+                            dom.marketFeedback.textContent = 'Yetersiz Altın!';
+                            return;
+                        }
+
+                        saveData.diamonds -= item.diamond || 0;
+                        saveData.gold -= item.gold || 0;
+                        if (typeof item.apply === 'function') item.apply();
+                        soundFX.playCoin();
+                        dom.marketFeedback.className = 'text-xs text-center mt-2.5 min-h-[18px] text-emerald-400';
+                        dom.marketFeedback.textContent = `${item.title} satın alındı ve kaydedildi!`;
+                        appendLog(`🛒 Market: ${item.title} alındı.`);
+                        syncHUD();
+                        persistGameState();
+                    });
+
+                    dom.marketItemsContainer.appendChild(card);
+                });
+            }
+
+            document.querySelectorAll('.market-tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    activeMarketTab = btn.dataset.marketTab;
+                    renderMarketItems();
+                });
+            });
+
+            dom.openQuestsBtn.addEventListener('click', () => {
+                renderQuestsModal();
+                dom.questsModal.classList.remove('hidden');
+            });
+            dom.closeQuestsBtn.addEventListener('click', () => dom.questsModal.classList.add('hidden'));
+
+            dom.openMapModalBtn.addEventListener('click', () => dom.mapModal.classList.remove('hidden'));
+            dom.closeMapBtn.addEventListener('click', () => dom.mapModal.classList.add('hidden'));
+
+            document.querySelectorAll('.sector-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const sec = btn.dataset.sector;
+                    saveData.sector = sec;
+                    playerShip.x = 650 + Math.random() * 1100;
+                    playerShip.y = 500 + Math.random() * 800;
+                    moveTarget = null;
+                    lockedTarget = null;
+                    populateWorld();
+                    clampCamera();
+                    appendLog(`🗺️ ${sec} sektörüne yelken açıldı.`);
+                    syncHUD();
+                    persistGameState();
+                    if (lanClient.connected) {
+                        lanClient.peers.clear();
+                        lanClient.sendJoin();
+                    }
+                    dom.mapModal.classList.add('hidden');
+                });
+            });
+
+            dom.openSettingsBtn.addEventListener('click', () => {
+                dom.renameFeedback.textContent = '';
+                dom.newShipNameInput.value = '';
+                dom.lanFeedback.textContent = '';
+                dom.lanUrlInput.value = saveData.lan.url || 'ws://localhost:8080';
+                dom.resetConfirmBar.classList.add('hidden');
+                syncHUD();
+                dom.settingsModal.classList.remove('hidden');
+            });
+            dom.closeSettingsBtn.addEventListener('click', () => dom.settingsModal.classList.add('hidden'));
+
+            dom.lanConnectBtn.addEventListener('click', () => {
+                if (lanClient.connected || lanClient.ws) {
+                    lanClient.disconnect();
+                    dom.lanFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-amber-200/80';
+                    dom.lanFeedback.textContent = 'LAN bağlantısı kapatıldı.';
+                    appendLog('🔌 LAN bağlantısı kapatıldı.');
+                } else {
+                    lanClient.connect(dom.lanUrlInput.value);
+                }
+            });
+
+            dom.renameShipBtn.addEventListener('click', () => {
+                const candidate = dom.newShipNameInput.value.trim();
+                if (!candidate) {
+                    dom.renameFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+                    dom.renameFeedback.textContent = 'Lütfen geçerli bir gemi adı girin.';
+                    return;
+                }
+                if (candidate === saveData.shipName) {
+                    dom.renameFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-amber-300';
+                    dom.renameFeedback.textContent = 'Gemin zaten bu adı taşıyor.';
+                    return;
+                }
+                if (saveData.diamonds < 400) {
+                    dom.renameFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-red-400';
+                    dom.renameFeedback.textContent = 'İsim değiştirmek için 400 Elmas gerekli!';
+                    return;
+                }
+
+                saveData.diamonds -= 400;
+                const oldName = saveData.shipName;
+                saveData.shipName = candidate.slice(0, 20);
+                dom.newShipNameInput.value = '';
+                soundFX.playCoin();
+                dom.renameFeedback.className = 'text-[11px] mt-1.5 min-h-[16px] text-emerald-400';
+                dom.renameFeedback.textContent = `400 Elmas harcandı! Yeni ad: ${saveData.shipName}`;
+                appendLog(`🏷️ Gemi adı "${oldName}" -> "${saveData.shipName}" olarak değiştirildi (400 💎).`);
+                syncHUD();
+                persistGameState();
+                lanClient.sendState();
+            });
+
+            dom.zoomRangeInput.addEventListener('input', (e) => {
+                const val = Math.max(0.65, Math.min(1.5, Number(e.target.value) || 1.0));
+                saveData.settings.zoom = val;
+                clampCamera();
+                syncHUD();
+                persistGameState();
+            });
+
+            dom.resetZoomBtn.addEventListener('click', () => {
+                saveData.settings.zoom = 1.0;
+                clampCamera();
+                syncHUD();
+                persistGameState();
+            });
+
+            dom.vsyncToggle.addEventListener('change', (e) => {
+                saveData.settings.vsync = Boolean(e.target.checked);
+                persistGameState();
+            });
+
+            dom.fpsToggle.addEventListener('change', (e) => {
+                saveData.settings.showFps = Boolean(e.target.checked);
+                syncHUD();
+                persistGameState();
+            });
+
+            dom.soundToggle.addEventListener('change', (e) => {
+                saveData.settings.sound = Boolean(e.target.checked);
+                soundFX.enabled = saveData.settings.sound;
+                persistGameState();
+            });
+
+            dom.hapticToggle.addEventListener('change', (e) => {
+                saveData.settings.haptics = Boolean(e.target.checked);
+                soundFX.hapticsEnabled = saveData.settings.haptics;
+                persistGameState();
+            });
+
+            dom.resetSaveBtn.addEventListener('click', () => {
+                dom.resetConfirmBar.classList.remove('hidden');
+            });
+            dom.cancelResetBtn.addEventListener('click', () => {
+                dom.resetConfirmBar.classList.add('hidden');
+            });
+            dom.confirmResetBtn.addEventListener('click', () => {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (_) {}
+                saveData = createFreshSave();
+                soundFX.enabled = saveData.settings.sound;
+                soundFX.hapticsEnabled = saveData.settings.haptics !== false;
+                isDead = false;
+                playerShip.x = saveData.x;
+                playerShip.y = saveData.y;
+                playerShip.angle = saveData.angle;
+                playerShip.speed = 0;
+                playerShip.hp = saveData.maxHp;
+                playerShip.maxHp = saveData.maxHp;
+                moveTarget = null;
+                selectAmmoSlot('normal');
+                populateWorld();
+                renderInitialLogs();
+                syncHUD();
+                persistGameState();
+                lanClient.sendState();
+                dom.resetConfirmBar.classList.add('hidden');
+                dom.settingsModal.classList.add('hidden');
+            });
+
+            function syncFullscreenUI() {
+                const isFs = Boolean(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                );
+                dom.fullscreenBtn.textContent = isFs ? '🗗' : '⛶';
+                dom.fullscreenBtn.title = isFs ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+                handleResize();
+            }
+
+            dom.fullscreenBtn.addEventListener('click', () => {
+                try {
+                    const isFs = Boolean(
+                        document.fullscreenElement ||
+                        document.webkitFullscreenElement ||
+                        document.mozFullScreenElement ||
+                        document.msFullscreenElement
+                    );
+
+                    if (!isFs) {
+                        const rootEl = document.documentElement;
+                        const reqFs =
+                            rootEl.requestFullscreen ||
+                            rootEl.webkitRequestFullscreen ||
+                            rootEl.mozRequestFullScreen ||
+                            rootEl.msRequestFullscreen;
+
+                        if (typeof reqFs === 'function') {
+                            const result = reqFs.call(rootEl);
+                            if (result && typeof result.catch === 'function') {
+                                result.catch(() => {
+                                    appendLog('⚠️ Tarayıcı veya önizleme penceresi tam ekran izni vermedi.');
+                                });
+                            }
+                        } else {
+                            appendLog('⚠️ Bu tarayıcı tam ekran API işlemini desteklemiyor.');
+                        }
+                    } else {
+                        const exitFs =
+                            document.exitFullscreen ||
+                            document.webkitExitFullscreen ||
+                            document.mozCancelFullScreen ||
+                            document.msExitFullscreen;
+                        if (typeof exitFs === 'function') {
+                            const res = exitFs.call(document);
+                            if (res && typeof res.catch === 'function') {
+                                res.catch(() => {});
+                            }
+                        }
+                    }
+                } catch (_) {
+                    appendLog('⚠️ Tam ekran moduna geçilirken bir engel oluştu.');
+                }
+            });
+
+            document.addEventListener('fullscreenchange', syncFullscreenUI);
+            document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+            document.addEventListener('mozfullscreenchange', syncFullscreenUI);
+            document.addEventListener('MSFullscreenChange', syncFullscreenUI);
+
+            let chatCompact = false;
+            dom.toggleChatSizeBtn.addEventListener('click', () => {
+                chatCompact = !chatCompact;
+                dom.chatLogBox.classList.toggle('h-12', chatCompact);
+                dom.chatLogBox.classList.toggle('h-20', !chatCompact);
+                dom.toggleChatSizeBtn.textContent = chatCompact ? 'Büyüt' : 'Küçült';
+            });
+
+            dom.chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = dom.chatInput.value.trim();
+                if (!text) return;
+                if (lanClient.connected && lanClient.sendChat(text)) {
+                    appendLog(`[LAN] ${saveData.shipName} [${saveData.clanTag}]: ${text}`);
+                } else {
+                    appendLog(`${saveData.shipName} [${saveData.clanTag}]: ${text}`);
+                }
+                dom.chatInput.value = '';
+            });
+
+            dom.respawnShipBtn.addEventListener('click', () => {
+                isDead = false;
+                playerShip.hp = playerShip.maxHp;
+                playerShip.x = 1120;
+                playerShip.y = 920;
+                playerShip.speed = 0;
+                moveTarget = null;
+                lockedTarget = null;
+                clampCamera();
+                dom.respawnModal.classList.add('hidden');
+                appendLog(`⚓ ${saveData.shipName} tersanede onarıldı ve tekrar denize açıldı!`);
+                syncHUD();
+                persistGameState();
+                lanClient.sendState();
+            });
+
+            function updateSimulation(dtFactor) {
+                simTime += dtFactor;
+
+                if (playerShip.fireCooldown > 0) playerShip.fireCooldown = Math.max(0, playerShip.fireCooldown - dtFactor);
+                if (playerShip.healCooldown > 0) playerShip.healCooldown = Math.max(0, playerShip.healCooldown - dtFactor);
+                if (playerShip.speedCooldown > 0) playerShip.speedCooldown = Math.max(0, playerShip.speedCooldown - dtFactor);
+                if (playerShip.boostTimer > 0) playerShip.boostTimer = Math.max(0, playerShip.boostTimer - dtFactor);
+
+                if (firingActive && lockedTarget) {
+                    fireBroadsideAtTarget();
+                }
+
+                if (!isDead) {
+                    const topSpeed = (playerShip.maxSpeed + saveData.speedBonus) * (playerShip.boostTimer > 0 ? 1.55 : 1.0);
+                    if (moveTarget) {
+                        const dx = moveTarget.x - playerShip.x;
+                        const dy = moveTarget.y - playerShip.y;
+                        const d = Math.hypot(dx, dy);
+                        if (d > 10) {
+                            const targetAngle = Math.atan2(dy, dx);
+                            let diff = targetAngle - playerShip.angle;
+                            while (diff < -Math.PI) diff += Math.PI * 2;
+                            while (diff > Math.PI) diff -= Math.PI * 2;
+                            playerShip.angle += diff * Math.min(1, 0.09 * dtFactor);
+                            playerShip.speed = Math.min(topSpeed, playerShip.speed + 0.16 * dtFactor);
+                        } else {
+                            moveTarget = null;
+                        }
+                    } else {
+                        playerShip.speed *= Math.pow(0.91, dtFactor);
+                    }
+
+                    playerShip.x += Math.cos(playerShip.angle) * playerShip.speed * dtFactor;
+                    playerShip.y += Math.sin(playerShip.angle) * playerShip.speed * dtFactor;
+                    playerShip.x = Math.max(45, Math.min(WORLD_W - 45, playerShip.x));
+                    playerShip.y = Math.max(45, Math.min(WORLD_H - 45, playerShip.y));
+
+                    islands.forEach((isl) => {
+                        const dx = playerShip.x - isl.x;
+                        const dy = playerShip.y - isl.y;
+                        const d = Math.hypot(dx, dy);
+                        const minDist = isl.r + playerShip.radius;
+                        if (d < minDist && d > 0.001) {
+                            playerShip.x = isl.x + (dx / d) * minDist;
+                            playerShip.y = isl.y + (dy / d) * minDist;
+                        }
+                    });
+
+                    if (playerShip.speed > 0.75 && Math.random() < 0.45 * dtFactor) {
+                        wakes.push({
+                            x: playerShip.x - Math.cos(playerShip.angle) * 24,
+                            y: playerShip.y - Math.sin(playerShip.angle) * 24,
+                            r: 5,
+                            alpha: 0.45
+                        });
+                    }
+
+                    for (let i = glitters.length - 1; i >= 0; i--) {
+                        const g = glitters[i];
+                        if (Math.hypot(playerShip.x - g.x, playerShip.y - g.y) <= playerShip.radius + 24) {
+                            glitters.splice(i, 1);
+                            soundFX.playCoin();
+                            advanceQuests('glitters', 1);
+                            if (g.isDiamond) {
+                                grantReward(80, 300, 35, 'Parlayan Sandık');
+                            } else {
+                                grantReward(70, 650, 10, 'Deniz Parıltısı');
+                            }
+                            spawnGlitter();
+                        }
+                    }
+
+                    const gx = Math.max(1, Math.min(99, Math.round((playerShip.x / WORLD_W) * 99)));
+                    const gy = Math.max(1, Math.min(99, Math.round((playerShip.y / WORLD_H) * 99)));
+                    dom.coordLabel.textContent = `${gx}/${gy}`;
+                }
+
+                clampCamera();
+
+                if (lanClient.connected) {
+                    lanClient.sendTimer += dtFactor;
+                    if (lanClient.sendTimer >= 4) {
+                        lanClient.sendTimer = 0;
+                        lanClient.sendState();
+                    }
+                }
+
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    if (!en || en.hp <= 0) continue;
+
+                    const dPlayer = Math.hypot(playerShip.x - en.x, playerShip.y - en.y);
+                    if (!isDead && en.aggro && dPlayer < 560) {
+                        const desiredAngle = Math.atan2(playerShip.y - en.y, playerShip.x - en.x);
+                        let diff = desiredAngle - en.angle;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        en.angle += diff * Math.min(1, 0.045 * dtFactor);
+
+                        if (dPlayer > en.range * 0.72) {
+                            en.x += Math.cos(en.angle) * en.speed * dtFactor;
+                            en.y += Math.sin(en.angle) * en.speed * dtFactor;
+                        }
+
+                        en.fireCd -= dtFactor;
+                        if (en.fireCd <= 0 && dPlayer <= en.range) {
+                            en.fireCd = 115 + Math.random() * 55;
+                            projectiles.push({
+                                fromPlayer: false,
+                                x: en.x,
+                                y: en.y,
+                                vx: Math.cos(desiredAngle) * 6.2,
+                                vy: Math.sin(desiredAngle) * 6.2,
+                                target: null,
+                                damage: en.damage,
+                                color: '#f87171',
+                                isHarpoon: false,
+                                life: 70
+                            });
+                        }
+                    } else {
+                        if (en.aggro && dPlayer >= 560) {
+                            en.aggro = false;
+                        }
+                        en.patrolTimer -= dtFactor;
+                        if (en.patrolTimer <= 0) {
+                            en.patrolTimer = 80 + Math.random() * 110;
+                            en.angle += (Math.random() - 0.5) * 1.4;
+                        }
+                        en.x += Math.cos(en.angle) * (en.speed * 0.42) * dtFactor;
+                        en.y += Math.sin(en.angle) * (en.speed * 0.42) * dtFactor;
+                        if (en.x < 120 || en.x > WORLD_W - 120 || en.y < 120 || en.y > WORLD_H - 120) {
+                            en.angle += Math.PI * 0.65;
+                        }
+                    }
+                }
+
+                for (let i = projectiles.length - 1; i >= 0; i--) {
+                    const p = projectiles[i];
+                    if (p.fromPlayer && p.target && p.target.hp > 0) {
+                        const a = Math.atan2(p.target.y - p.y, p.target.x - p.x);
+                        const spd = Math.hypot(p.vx, p.vy) || 10;
+                        p.vx = Math.cos(a) * spd;
+                        p.vy = Math.sin(a) * spd;
+                    }
+                    p.x += p.vx * dtFactor;
+                    p.y += p.vy * dtFactor;
+                    p.life -= dtFactor;
+
+                    let consumed = false;
+
+                    if (p.fromPlayer) {
+                        for (let j = enemies.length - 1; j >= 0; j--) {
+                            const en = enemies[j];
+                            if (en.hp <= 0) continue;
+                            if (Math.hypot(p.x - en.x, p.y - en.y) <= en.radius + 10) {
+                                const mult = p.isHarpoon && en.kind === 'monster' ? 1.5 : 1.0;
+                                const finalDmg = Math.max(50, Math.round(p.damage * mult));
+                                en.hp -= finalDmg;
+
+                                if (!en.aggro && en.hp > 0) {
+                                    en.aggro = true;
+                                    floatingTexts.push({
+                                        x: en.x,
+                                        y: en.y - 42,
+                                        text: '!',
+                                        color: '#f87171',
+                                        life: 32
+                                    });
+                                }
+
+                                advanceQuests('damage', finalDmg);
+                                soundFX.playHit();
+                                floatingTexts.push({
+                                    x: en.x + (Math.random() - 0.5) * 18,
+                                    y: en.y - 24,
+                                    text: `-${fmtNum(finalDmg)}`,
+                                    color: p.isHarpoon ? '#fde047' : '#ffffff',
+                                    life: 42
+                                });
+                                for (let k = 0; k < 6; k++) {
+                                    particles.push({
+                                        x: p.x,
+                                        y: p.y,
+                                        vx: (Math.random() - 0.5) * 4.5,
+                                        vy: (Math.random() - 0.5) * 4.5,
+                                        color: p.color,
+                                        life: 18
+                                    });
+                                }
+                                if (en.hp <= 0) {
+                                    const deadKind = en.kind;
+                                    const deadName = en.name;
+                                    const gRew = en.goldReward;
+                                    const dRew = en.diamondReward;
+                                    const xRew = en.xpReward;
+                                    if (lockedTarget === en) lockedTarget = null;
+                                    enemies.splice(j, 1);
+                                    advanceQuests('kills', 1);
+                                    grantReward(xRew, gRew, dRew, `${deadName} batırıldı`);
+                                    spawnEnemy(deadKind);
+                                }
+                                consumed = true;
+                                break;
+                            }
+                        }
+                    } else if (!isDead) {
+                        if (Math.hypot(p.x - playerShip.x, p.y - playerShip.y) <= playerShip.radius + 8) {
+                            const incoming = Math.max(25, Math.round(p.damage));
+                            playerShip.hp = Math.max(0, playerShip.hp - incoming);
+                            soundFX.vibrate(25);
+                            floatingTexts.push({
+                                x: playerShip.x,
+                                y: playerShip.y - 26,
+                                text: `-${fmtNum(incoming)}`,
+                                color: '#f87171',
+                                life: 40
+                            });
+                            syncHUD();
+                            if (playerShip.hp <= 0 && !isDead) {
+                                isDead = true;
+                                firingActive = false;
+                                persistGameState();
+                                dom.respawnModal.classList.remove('hidden');
+                            }
+                            consumed = true;
+                        }
+                    }
+
+                    if (consumed || p.life <= 0) {
+                        projectiles.splice(i, 1);
+                    }
+                }
+
+                for (let i = wakes.length - 1; i >= 0; i--) {
+                    wakes[i].r += 0.28 * dtFactor;
+                    wakes[i].alpha -= 0.012 * dtFactor;
+                    if (wakes[i].alpha <= 0) wakes.splice(i, 1);
+                }
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx * dtFactor;
+                    pt.y += pt.vy * dtFactor;
+                    pt.life -= dtFactor;
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y -= 0.75 * dtFactor;
+                    ft.life -= dtFactor;
+                    if (ft.life <= 0) floatingTexts.splice(i, 1);
+                }
+            }
+
+            function drawIsometricShip(worldX, worldY, angle, designKey, titleText, subtitleText, hp, maxHp, isPlayer, isLocked) {
+                const spec = SHIP_DESIGNS[designKey] || SHIP_DESIGNS.golden_sloop;
+                const sx = worldX - camera.x;
+                const sy = worldY - camera.y;
+
+                ctx.save();
+                ctx.translate(sx, sy);
+
+                if (isPlayer) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 10, 44, 21, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
+                    ctx.fill();
+                    ctx.restore();
+                } else if (isLocked) {
+                    ctx.save();
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([7, 5]);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 10, 42, 20, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = 'rgba(2, 10, 16, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(3, 15, 32, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.save();
+                ctx.rotate(angle);
+
+                const hullGrad = ctx.createLinearGradient(0, -14, 0, 14);
+                hullGrad.addColorStop(0, spec.hullTop);
+                hullGrad.addColorStop(0.6, spec.hullMid);
+                hullGrad.addColorStop(1, spec.hullDark);
+
+                ctx.fillStyle = hullGrad;
+                ctx.strokeStyle = '#120a04';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(33, 0);
+                ctx.quadraticCurveTo(12, 15, -24, 11);
+                ctx.lineTo(-31, 4);
+                ctx.lineTo(-31, -4);
+                ctx.lineTo(-24, -11);
+                ctx.quadraticCurveTo(12, -15, 33, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = spec.trim;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(22, 0);
+                ctx.lineTo(-22, 0);
+                ctx.stroke();
+
+                const masts = [
+                    { x: 15, h: 22, w: 6.5 },
+                    { x: -1, h: 30, w: 9 },
+                    { x: -16, h: 20, w: 6 }
+                ];
+                masts.forEach((m) => {
+                    ctx.fillStyle = '#29170b';
+                    ctx.fillRect(m.x - 1.5, -m.h * 0.5, 3, m.h);
+
+                    const sailGrad = ctx.createLinearGradient(m.x - 5, 0, m.x + 5, 0);
+                    sailGrad.addColorStop(0, spec.sailShade);
+                    sailGrad.addColorStop(0.5, spec.sailLight);
+                    sailGrad.addColorStop(1, spec.sailShade);
+
+                    ctx.fillStyle = sailGrad;
+                    ctx.strokeStyle = '#1f1309';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(m.x, -m.h * 0.5 + 2);
+                    ctx.quadraticCurveTo(m.x + m.w, 0, m.x, m.h * 0.5 - 2);
+                    ctx.quadraticCurveTo(m.x - m.w * 0.55, 0, m.x, -m.h * 0.5 + 2);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                });
+
+                ctx.fillStyle = spec.flag;
+                ctx.beginPath();
+                ctx.moveTo(-27, -3);
+                ctx.lineTo(-37, -8);
+                ctx.lineTo(-35, 0);
+                ctx.lineTo(-37, 7);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+
+                const barW = 52;
+                const barH = 5;
+                const ratio = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+                ctx.fillRect(-barW * 0.5, 27, barW, barH);
+                ctx.fillStyle = isPlayer ? '#22c55e' : '#ef4444';
+                ctx.fillRect(-barW * 0.5, 27, barW * ratio, barH);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(titleText, 0, 44);
+
+                if (subtitleText) {
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillText(subtitleText, 0, 56);
+                }
+
+                ctx.restore();
+            }
+
+            function drawSeaMonster(en, isLocked) {
+                const sx = en.x - camera.x;
+                const sy = en.y - camera.y;
+                ctx.save();
+                ctx.translate(sx, sy);
+
+                if (isLocked) {
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                const sway = Math.sin(simTime * 0.08) * 5;
+                ctx.fillStyle = '#134e4a';
+                ctx.strokeStyle = '#042f2e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-10, sway * 0.5, 11, 0, Math.PI * 2);
+                ctx.arc(4, -sway * 0.4, 14, 0, Math.PI * 2);
+                ctx.arc(17, sway * 0.6, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(20, sway * 0.6 - 2, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const barW = 46;
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(-barW * 0.5, 22, barW, 5);
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(-barW * 0.5, 22, barW * Math.max(0, en.hp / en.maxHp), 5);
+
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText(en.name, 0, 39);
+                ctx.restore();
+            }
+
+            function renderScene() {
+                const zoom = saveData.settings.zoom || 1.0;
+                const worldViewW = viewW / zoom;
+                const worldViewH = viewH / zoom;
+
+                ctx.save();
+                ctx.scale(dpr, dpr);
+
+                const oceanGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+                oceanGrad.addColorStop(0, '#063344');
+                oceanGrad.addColorStop(1, '#031c26');
+                ctx.fillStyle = oceanGrad;
+                ctx.fillRect(0, 0, viewW, viewH);
+
+                ctx.save();
+                ctx.scale(zoom, zoom);
+
+                const step = 120;
+                const startX = Math.floor(camera.x / step) * step;
+                const startY = Math.floor(camera.y / step) * step;
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+                ctx.lineWidth = 1.5;
+                for (let y = startY; y < camera.y + worldViewH + step; y += step) {
+                    for (let x = startX; x < camera.x + worldViewW + step; x += step) {
+                        const wx = x - camera.x + Math.sin(simTime * 0.025 + y * 0.02) * 8;
+                        const wy = y - camera.y + 40;
+                        ctx.beginPath();
+                        ctx.moveTo(wx, wy);
+                        ctx.quadraticCurveTo(wx + 18, wy - 5, wx + 36, wy);
+                        ctx.stroke();
+                    }
+                }
+
+                if (moveTarget) {
+                    const mx = moveTarget.x - camera.x;
+                    const my = moveTarget.y - camera.y;
+                    const pulse = 10 + Math.sin(simTime * 0.12) * 3;
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(mx, my, pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                wakes.forEach((w) => {
+                    ctx.strokeStyle = `rgba(224, 242, 254, ${Math.max(0, w.alpha)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(w.x - camera.x, w.y - camera.y, w.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                islands.forEach((isl) => {
+                    const ix = isl.x - camera.x;
+                    const iy = isl.y - camera.y;
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                    ctx.beginPath();
+                    ctx.arc(ix, iy, isl.r + 12, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#d9b372';
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(ix, iy, isl.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#15803d';
+                    ctx.beginPath();
+                    ctx.arc(ix - 6, iy - 4, isl.r * 0.68, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                glitters.forEach((g) => {
+                    const gx = g.x - camera.x;
+                    const gy = g.y - camera.y;
+                    const glow = 7 + Math.sin(simTime * 0.1 + g.phase) * 2.5;
+                    ctx.fillStyle = g.isDiamond ? '#67e8f9' : '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, glow, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                lanClient.peers.forEach((peer) => {
+                    drawIsometricShip(
+                        peer.x,
+                        peer.y,
+                        peer.angle || 0,
+                        peer.designId || 'golden_sloop',
+                        peer.name || 'LAN Kaptan',
+                        `[${peer.clan || 'LAN'}]`,
+                        peer.hp || 25000,
+                        peer.maxHp || 25000,
+                        false,
+                        false
+                    );
+                });
+
+                enemies.forEach((en) => {
+                    const isLocked = lockedTarget === en;
+                    if (en.kind === 'monster') {
+                        drawSeaMonster(en, isLocked);
+                    } else {
+                        drawIsometricShip(
+                            en.x,
+                            en.y,
+                            en.angle,
+                            'peter_easton',
+                            en.name,
+                            '',
+                            en.hp,
+                            en.maxHp,
+                            false,
+                            isLocked
+                        );
+                    }
+                });
+
+                if (!isDead) {
+                    drawIsometricShip(
+                        playerShip.x,
+                        playerShip.y,
+                        playerShip.angle,
+                        saveData.designId,
+                        saveData.shipName,
+                        `[${saveData.clanTag}]`,
+                        playerShip.hp,
+                        playerShip.maxHp,
+                        true,
+                        false
+                    );
+                }
+
+                projectiles.forEach((p) => {
+                    const px = p.x - camera.x;
+                    const py = p.y - camera.y;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.isHarpoon ? 5.5 : 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                particles.forEach((pt) => {
+                    ctx.fillStyle = pt.color;
+                    ctx.beginPath();
+                    ctx.arc(pt.x - camera.x, pt.y - camera.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                floatingTexts.forEach((ft) => {
+                    ctx.save();
+                    ctx.font = 'bold 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#000000';
+                    ctx.fillText(ft.text, ft.x - camera.x + 1, ft.y - camera.y + 1);
+                    ctx.fillStyle = ft.color;
+                    ctx.fillText(ft.text, ft.x - camera.x, ft.y - camera.y);
+                    ctx.restore();
+                });
+
+                ctx.restore();
+                ctx.restore();
+
+                miniCtx.fillStyle = '#e7d3a3';
+                miniCtx.fillRect(0, 0, dom.minimap.width, dom.minimap.height);
+                const sx = dom.minimap.width / WORLD_W;
+                const sy = dom.minimap.height / WORLD_H;
+
+                miniCtx.fillStyle = '#8b6f47';
+                islands.forEach((isl) => {
+                    miniCtx.beginPath();
+                    miniCtx.arc(isl.x * sx, isl.y * sy, Math.max(2, isl.r * sx), 0, Math.PI * 2);
+                    miniCtx.fill();
+                });
+
+                miniCtx.fillStyle = '#dc2626';
+                enemies.forEach((en) => {
+                    miniCtx.fillRect(en.x * sx - 1.5, en.y * sy - 1.5, 3, 3);
+                });
+
+                miniCtx.fillStyle = '#2563eb';
+                lanClient.peers.forEach((peer) => {
+                    miniCtx.beginPath();
+                    miniCtx.arc(peer.x * sx, peer.y * sy, 3, 0, Math.PI * 2);
+                    miniCtx.fill();
+                });
+
+                if (!isDead) {
+                    miniCtx.fillStyle = '#15803d';
+                    miniCtx.beginPath();
+                    miniCtx.arc(playerShip.x * sx, playerShip.y * sy, 3.5, 0, Math.PI * 2);
+                    miniCtx.fill();
+                }
+            }
+
+            let lastTimestamp = performance.now();
+            let fpsAccumulator = 0;
+            let fpsFrameCount = 0;
+
+            function frameLoop(now) {
+                const rawDt = now - lastTimestamp;
+                lastTimestamp = now;
+                const clampedDtMs = Math.max(0, Math.min(100, rawDt));
+
+                const dtFactor = saveData.settings.vsync
+                    ? clampedDtMs / 16.6667
+                    : Math.max(0.5, clampedDtMs / 16.6667);
+
+                fpsAccumulator += clampedDtMs;
+                fpsFrameCount += 1;
+                if (fpsAccumulator >= 500) {
+                    const fps = Math.max(1, Math.round((fpsFrameCount * 1000) / fpsAccumulator));
+                    dom.fpsCounterText.textContent = `${fps} FPS`;
+                    fpsAccumulator = 0;
+                    fpsFrameCount = 0;
+                }
+
+                updateSimulation(dtFactor);
+                renderScene();
+                if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+            requestAnimationFrame(frameLoop);
+            }
+
+            renderInitialLogs();
+            populateWorld();
+            syncHUD();
+            persistGameState();
+            if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+            requestAnimationFrame(frameLoop);
+        })();
+    </script>
+</body>
+</html>
